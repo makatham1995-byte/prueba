@@ -7,3 +7,5 @@ editor: visual
 ## Nuevo subtitulo
 
 Prueba 2
+
+cambios Mage
