@@ -4,6 +4,6 @@ format: html
 editor: visual
 ---
 
-## Esto es una prueba para saber si esto queda guardado en el repositori. salu2.
+## Nuevo subtitulo
 
 Prueba 2
