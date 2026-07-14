@@ -1,26 +1,58 @@
 ---
-title: "Trabajo final"
-format: html
-editor: visual
+title: "Trabajo Final"
+author: "Natalia Villafan - Florencia Diverio - Magela Tarela"
+date: last-modified
+execute:
+  warning: false
+format:
+  html:
+    embed-resources: true
+    code-overflow: wrap
+    title-block-banner: "#f0c2d1"
+    title-block-banner-color: "white"
 ---
 
 ## Quarto
 
-Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
-
-## Running Code
-
-When you click the **Render** button a document will be generated that includes both content and the output of embedded code. You can embed code like this:
-
 ```{r}
-1 + 1
+#| output: FALSE
+
+library(tidyverse)
+library(dplyr)
+library(ggplot2)
+library(knitr)
+library(viridis)
+library(plotly)
+library(haven)
+library(dplyr)
+library(srvyr)
+library(shiny)
+library(DT)
+
+teen_mental_health <- read.csv('Teen_Mental_Health_Dataset.csv')
 ```
 
-You can add options to executable code like this
-
 ```{r}
-#| echo: false
-2 * 2
+
+# Fuente de extracción: https://www.kaggle.com/datasets/sunil123kumar/social-media-impact-on-mental-health
+
+# Variables: • Demographics (Age, Gender)
+#• Social Media Usage
+#• Sleep Patterns
+#• Physical Activity
+#• Academic Performance
+#• Stress Levels
+#• Anxiety Levels
+#• Depression Risk
+
+#age,gender,daily_social_media_hours,platform_usage,sleep_hours,screen_time_before_sleep,academic_performance,physical_activity,social_interaction_level,stress_level,anxiety_level,addiction_level,depression_label
+
+# N° de datos:1200
+glimpse(teen_mental_health)
 ```
 
-The `echo: false` option disables the printing of code (only output is displayed).
+
+```{r}
+
+```
+
