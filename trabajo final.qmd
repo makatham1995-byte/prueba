@@ -52,16 +52,69 @@ teen_mental_health <- read.csv('Teen_Mental_Health_Dataset.csv')
 #age,gender,daily_social_media_hours,platform_usage,sleep_hours,screen_time_before_sleep,academic_performance,physical_activity,social_interaction_level,stress_level,anxiety_level,addiction_level,depression_label
 
 # N° de datos:1200
-glimpse(teen_mental_health)
+
 ```
 # ***Análisis exploratorio***
 
 ```{r}
 
+glimpse(teen_mental_health)
+
+```
+
+```{r}
+
+summary(teen_mental_health)
 ```
 
 
-# ***SHINY***
+```{r}
+cat("La fuente utilizada es de la plataforma Kaggle: https://www.kaggle.com/datasets/sunil123kumar/social-media-impact-on-mental-health. En la base de datos hay un total de 1200 observaciones y 13 variables: age,gender,daily_social_media_hours,platform_usage,sleep_hours,screen_time_before_sleep,academic_performance,physical_activity,social_interaction_level,stress_level,anxiety_level,addiction_level,depression_label. ....")
+# Aspectos relevantes:
+#Disclaimer:  sobre uso  de base sintética
+#No tiene NAs, proporcion de personas segun edades segun género
+
+```
+
+```{r}
+#| output: FALSE
+#Representatividad por género en la muestra
+teen_mental_health |> group_by(gender) |> count()
+
+```
+
+```{r}
+#| output: FALSE
+
+#uso de las plataformas
+teen_mental_health |> group_by(platform_usage) |> count()
+
+```
+
+```{r}
+#| output: FALSE
+
+#Uso de cada red social por género
+teen_mental_health |> group_by(gender,platform_usage) |> 
+  count() |> pivot_wider(names_from = platform_usage, values_from = n ) |> kable()
+#cambiar nombres
+```
+
+
+```{r}
+
+# Representatividad por edad
+hist_edades <- teen_mental_health |> ggplot(aes(x=age))+geom_histogram() +scale_fill_viridis(discrete = TRUE, option = "A") #CORREGIR OPCIONES DE COLOR
+
+ggplotly(hist_edades)
+
+```
+
+
+
+
+
+# ***CODIGO PARA APP DE SHINY***
 
 ```{r}
 formato_dashboard <- create_theme(
