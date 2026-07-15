@@ -17,7 +17,7 @@ format:
 ```{r}
 #| output: FALSE
 
-install.packages("fresh")
+#install.packages("fresh")
 library(tidyverse)
 library(dplyr)
 library(ggplot2)
@@ -54,6 +54,12 @@ teen_mental_health <- read.csv('Teen_Mental_Health_Dataset.csv')
 # N° de datos:1200
 glimpse(teen_mental_health)
 ```
+# ***Análisis exploratorio***
+
+```{r}
+
+```
+
 
 # ***SHINY***
 
