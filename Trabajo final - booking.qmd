@@ -1,0 +1,88 @@
+---
+title: "Demanda reservas Hoteles"
+format: html
+editor: visual
+---
+
+```{r}
+library(tidyverse)
+library(dplyr)
+library(ggplot2)
+library(knitr)
+library(viridis)
+library(plotly)
+library(haven)
+library(dplyr)
+library(srvyr)
+library(tidymodels)
+library(ranger)
+library(rpart.plot)
+library(vip)
+```
+
+## **Limpieza base**
+
+```{r}
+
+booking <- hotel_bookings %>% select(
+  is_canceled, hotel, lead_time, arrival_date_month, arrival_date_year, country, adr, total_of_special_requests, adults, children, babies ,stays_in_week_nights, meal, stays_in_weekend_nights, market_segment, deposit_type, customer_type)
+
+glimpse(booking)
+summary(booking) 
+
+booking <- na.omit(booking)
+
+
+```
+
+***CONSIDERAR AGRUPAR no_adults = children + babies.***
+
+##  **Analisis exploratorio** 
+
+```{r}
+
+booking %>% count(is_canceled) %>% mutate(prop=paste((round(n/sum(n),4)*100), "%"))
+```
+
+```{r}
+
+booking %>% group_by(is_canceled, hotel) %>% count() %>% pivot_wider(names_from = hotel, values_from = n) 
+```
+
+```{r}
+booking %>% group_by(arrival_date_month) %>% count(sort = TRUE)
+```
+
+```{r}
+country_top5 <- booking %>% count(country) %>% slice_max(n, n=5)
+country_top5 %>% kable()
+```
+
+```{r}
+booking %>% ggplot(aes(x = lead_time, fill = factor(is_canceled))) + geom_density(alpha = 0.5) +  scale_fill_manual( values = c("#2E86AB", "#E74C3C"),    labels = c("No cancelada", "Cancelada")  ) +  labs(    title = "Distribución del Lead Time",    x = "Días de anticipación",    y = "Densidad",    fill = "Estado"  ) +  theme_minimal()
+```
+
+## Modelo predictivo:
+
+```{r}
+set.seed(123)
+split_booking <- initial_split(booking, prop = 0.8, strata = is_canceled)
+train_booking <- training(split_booking)
+test_booking <- testing(split_booking)
+
+booking_rf = rand_forest() |>
+  set_engine('ranger', importance = 'impurity') |>
+  set_mode('classification')
+
+fit_rf_booking <- booking_rf |> fit(is_canceled~., data=train_booking)
+
+
+receta_booking <- recipe(is_canceled ~., data= booking) |>  
+  step_normalize(all_numeric_predictors())|>
+  step_dummy(all_nominal_predictors())
+
+
+
+
+
+```
