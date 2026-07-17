@@ -21,6 +21,8 @@ library(rpart.plot)
 library(vip)
 ```
 
+## Importar datos:
+
 ```{r}
 hotel_bookings <- read_csv("hotel_bookings.csv")
 ```
