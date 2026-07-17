@@ -1,0 +1,98 @@
+---
+title: ""
+author: "Grupo 12"
+date: today
+
+format:
+  html:
+    theme: flatly
+    css: styles.css
+
+    toc: true
+
+---
+
+
+<div class="title-container">
+
+<img src="logoFCEA2.png" class="logo-title"/>
+
+<div>
+
+
+### Demanda Hoteles
+
+</div>
+
+</div>
+
+
+
+# Resumen
+
+Este reporte presenta un análisis empresarial generado con **Quarto + R**.
+
+
+## Introducción
+Las métricas operativas muestran una tendencia positiva en el período analizado.
+
+### Fuente
+
+```{r}
+#| output: FALSE
+#| echo: false
+
+library(dplyr)
+
+summary(cars)
+
+
+```
+
+### Fuente
+
+```{r}
+#| output: FALSE
+#| echo: false
+
+library(dplyr)
+
+summary(cars)
+
+
+```
+
+## Análisis exploratorio
+Las métricas operativas muestran una tendencia positiva en el período analizado.
+
+### Limites IIF
+
+```{r}
+#| output: FALSE
+#| echo: false
+
+library(dplyr)
+
+summary(cars)
+
+
+```
+
+
+```{r}
+
+```
+
+```{r}
+
+```
+
+```{r}
+
+```
+
+
+```{r}
+
+```
+
