@@ -6,21 +6,20 @@ date: today
 format:
   html:
     theme: flatly
-    css: styles.css
+    css: formato.css
 
     toc: true
-
+    toc-title: "Índice"
 ---
 
 
 <div class="title-container">
 
-<img src="logoFCEA2.png" class="logo-title"/>
+<i class="bi bi-house-check-fill" style="font-size: 4rem; color: #F0EAE2;"></i>
 
 <div>
 
-
-### Demanda Hoteles
+# Cancelación de Reservas Hoteleras
 
 </div>
 
@@ -30,50 +29,83 @@ format:
 
 # Resumen
 
-Este reporte presenta un análisis empresarial generado con **Quarto + R**.
-
-
-## Introducción
-Las métricas operativas muestran una tendencia positiva en el período analizado.
-
-### Fuente
-
 ```{r}
 #| output: FALSE
 #| echo: false
-
-library(dplyr)
-
-summary(cars)
+#| results: asis
 
 
 ```
 
-### Fuente
+## Introducción
+
+```{r}
+#| output: false
+#| echo: false
+
+library(readr)
+library(tidyverse)
+library(dplyr)
+library(ggplot2)
+library(knitr)
+library(viridis)
+library(plotly)
+library(haven)
+library(dplyr)
+library(srvyr)
+library(tidymodels)
+library(ranger)
+library(rpart.plot)
+library(vip)
+
+```
+
+
+### Presentación del problema
 
 ```{r}
 #| output: FALSE
 #| echo: false
 
-library(dplyr)
+```
 
-summary(cars)
+### Métodos aplicados
 
+```{r}
+#| output: FALSE
+#| echo: false
 
 ```
 
 ## Análisis exploratorio
-Las métricas operativas muestran una tendencia positiva en el período analizado.
 
-### Limites IIF
+### Fuente de datos
+
+```{r}
+#| output: FALSE
+#| echo: false
+#| results: asis
+
+
+```
+
+### Tipo de Variables
+
+```{r}
+#| output: FALSE
+#| echo: false
+#| results: asis
+
+
+```
+
+### Aspectos relevantes
 
 ```{r}
 #| output: FALSE
 #| echo: false
 
-library(dplyr)
-
-summary(cars)
+#Ejemplo: cantidad de observaciones, etc. 
 
 
 ```
@@ -95,4 +127,3 @@ summary(cars)
 ```{r}
 
 ```
-

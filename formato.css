@@ -1,4 +1,3 @@
-```css id="6z4r5d"
 /* =====================================================
    ENTREGA THEME
    Archivo: formato.css
@@ -6,18 +5,18 @@
 
 
 /* =====================================================
-   COLOR PALETTE 
+   COLOR PALETTE (Nueva: Rosa Viejo & Beige)
 
-   #003366  → Azul corporativo principal
-   #005b96  → Azul secundario / gradientes
-   #00A6D6  → Celeste KPI / highlights
-   #28a745  → Verde éxito / recomendaciones
-   #f4f6f9  → Fondo general ejecutivo
-   #2c3e50  → Texto principal
-   #6c757d  → Texto secundario
+   #B58A8A  → Rosa viejo principal
+   #9C6B6B  → Rosa viejo oscuro / gradientes / éxito
+   #D9C5B2  → Beige KPI / highlights
+   #705353  → Marrón terracota (Títulos y énfasis oscuros)
+   #F9F6F0  → Fondo general (Beige muy claro / Off-white)
+   #3A3030  → Texto principal (Marrón muy oscuro)
+   #8C7A70  → Texto secundario
    #ffffff  → Blanco
-   #eef7fc  → Fondo callout informativo
-   #eefaf1  → Fondo callout positivo
+   #F4EFF2  → Fondo callout informativo (Rosa pastel muy suave)
+   #FAF5EF  → Fondo callout positivo (Beige suave)
 ===================================================== */
 
 
@@ -29,12 +28,12 @@
 body {
 
   /* Color de fondo general */
-  background-color: #f4f6f9;
+  background-color: #F9F6F0;
 
   /* Color principal del texto */
-  color: #2c3e50;
+  color: #3A3030;
 
-  /* Fuente moderna corporativa */
+  /* Formato de fuente */
   font-family: "Segoe UI", sans-serif;
 
   line-height: 1.7;
@@ -59,8 +58,8 @@ body {
 
   background: linear-gradient(
     90deg,
-    #003366,
-    #005b96
+    #B58A8A,
+    #D9C5B2 
   );
 
   padding: 30px;
@@ -72,7 +71,7 @@ body {
 
 
 
-/* Logo */
+/* Logo */ /*VER SI AGREGAMOS O No
 
 .logo-title {
 
@@ -102,90 +101,43 @@ body {
 
 
 
-/* Subtítulo */
-
-.title-container h3 {
-
-  margin-top: 10px;
-
-  color: #dbe9f4;
-}
-
-
 /* =====================================================
-   SUBTITULOS H3
+   TITULOS DE SECCIONES (H1, H2)
 ===================================================== */
-
-h3 {
-
-  color: #003366;
-
-  font-weight: 700;
-
-  border-left: 5px solid #00A6D6;
-
-  padding-left: 12px;
-
-  margin-top: 25px;
-}
-
-
-/* =====================================================
-   TITULOS DE SECCIONES
-===================================================== */
-
 h1, h2 {
-
-  /* Fondo azul ejecutivo */
-  background-color: #003366;
-
-  /* Texto blanco */
-  color: #ffffff;
-
+  background-color: #B58A8A; /* Fondo terracota */
+  color: #ffffff;            /* Texto blanco */
   padding: 12px;
-
   border-radius: 8px;
-
   margin-top: 35px;
-
   margin-bottom: 20px;
 }
 
-
-
 /* =====================================================
-   SUBTITULOS
+   SUBTITULOS (Propiedades compartidas por H3 y H4)
 ===================================================== */
-
 h3, h4 {
-
-  color: #003366;
-
+  color: #705353;
   font-weight: 700;
 }
 
-
+/* Detalles específicos solo para H3 */
+h3 {
+  border-left: 5px solid #B58A8A;
+  padding-left: 12px;
+  margin-top: 25px;
+}
 
 /* =====================================================
-   BANNER SUPERIOR
+   BANNER SUPERIOR 
 ===================================================== */
-
 .quarto-title-banner {
-
-  background: linear-gradient(
-    90deg,
-    #003366,
-    #003366
-  );
-
-  color: white;
-
+  
+  background: linear-gradient(90deg, #B58A8A, #9C6B6B) !important;
+  color: white !important;
   padding-top: 40px;
-
   padding-bottom: 40px;
-
   border-radius: 12px;
-
   margin-bottom: 30px;
 }
 
@@ -197,7 +149,7 @@ h3, h4 {
 
 .navbar {
 
-  background-color: #003366 !important;
+  background-color: #B58A8A !important;
 }
 
 
@@ -210,7 +162,7 @@ h3, h4 {
 
   background-color: #ffffff;
 
-  border-left: 5px solid #003366;
+  border-left: 5px solid  #B58A8A;
 
   padding: 20px;
 
@@ -227,14 +179,14 @@ h3, h4 {
 
 a {
 
-  color: #005b96;
+  color: #705353;
 
   font-weight: 600;
 }
 
 a:hover {
 
-  color: #00A6D6;
+  color: #B58A8A;
 }
 
 
@@ -242,209 +194,60 @@ a:hover {
 /* =====================================================
    CALLOUTS INFORMATIVOS
 ===================================================== */
-
 .callout-important {
-
-  /* Línea lateral celeste KPI */
-  border-left: 6px solid #00A6D6;
-
-  /* Fondo suave */
-  background-color: #eef7fc;
-
+  /* Línea lateral usando el rosa viejo principal */
+  border-left: 6px solid #B58A8A;
+  /* Fondo suave rosa */
+  background-color: #F4EFF2;
   border-radius: 8px;
 }
-
-
 
 /* =====================================================
    CALLOUTS POSITIVOS
 ===================================================== */
-
 .callout-tip {
-
-  border-left: 6px solid #28a745;
-
-  background-color: #eefaf1;
-
+  /* Línea lateral usando rosa viejo oscuro */
+  border-left: 6px solid #9C6B6B;
+  /* Fondo suave beige */
+  background-color: #FAF5EF;
   border-radius: 8px;
 }
-
-
 
 /* =====================================================
    BLOQUES DE CODIGO
 ===================================================== */
-
 pre.sourceCode {
-
   background-color: #ffffff;
-
-  border-left: 5px solid #003366;
-
+ 
+  border-left: 5px solid #9C6B6B;
   border-radius: 10px;
-
   padding: 12px;
-
   box-shadow: 0px 2px 8px rgba(0,0,0,0.05);
 }
-
-
 
 /* =====================================================
    CODIGO INLINE
 ===================================================== */
-
 code {
-
-  color: #d63384;
-
-  background-color: #f8f9fa;
-
+ 
+  color: #9C6B6B;
+  background-color: #FAF5EF;
   padding: 2px 6px;
-
   border-radius: 4px;
 }
-
-
-
-/* =====================================================
-   TABLAS
-===================================================== */
-
-table {
-
-  background-color: white;
-
-  border-radius: 10px;
-
-  overflow: hidden;
-
-  box-shadow: 0px 2px 8px rgba(0,0,0,0.08);
-}
-
-
-
-/* =====================================================
-   FIGURAS Y GRAFICOS
-===================================================== */
-
-.figure {
-
-  margin-top: 30px;
-
-  margin-bottom: 30px;
-}
-
-
-
-/* =====================================================
-   FOOTER
-===================================================== */
-
-.footer {
-
-  color: #6c757d;
-
-  text-align: center;
-
-  margin-top: 40px;
-}
-
-
-
-/* =====================================================
-   IMAGENES
-===================================================== */
-
-img {
-
-  border-radius: 10px;
-}
-
-
 
 /* =====================================================
    BOTONES
 ===================================================== */
-
 .btn {
 
-  background-color: #003366;
-
-  border-color: #003366;
-
+  background-color: #B58A8A;
+  border-color: #B58A8A;
   color: white;
 }
 
 .btn:hover {
-
-  background-color: #005b96;
-
-  border-color: #005b96;
+  /* Efecto hover */
+  background-color: #9C6B6B;
+  border-color: #9C6B6B;
 }
-
-
-
-/* =====================================================
-   TABLAS GT (R package gt)
-===================================================== */
-
-.gt_table {
-
-  border-radius: 10px !important;
-
-  overflow: hidden !important;
-}
-
-
-/* =====================================================
-   LOGO
-===================================================== */
-
-.navbar-brand img {
-
-  max-height: 45px;
-
-  width: auto;
-}
-
-
-
-/* Logo del título */
-
-.quarto-title-block img {
-
-  max-width: 180px;
-
-  margin-bottom: 20px;
-}
-
-
-/* =====================================================
-   BANNER SUPERIOR
-===================================================== */
-
-.quarto-title-banner {
-
-  background: linear-gradient(
-    90deg,
-    #003366,
-    #003366
-  );
-
-  color: white;
-
-  padding-top: 40px;
-
-  padding-bottom: 40px;
-
-  border-radius: 12px;
-
-  text-align: center;
-}
-
-img { background-color: transparent; }
-
-```
-
-
