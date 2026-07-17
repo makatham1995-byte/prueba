@@ -5,6 +5,7 @@ editor: visual
 ---
 
 ```{r}
+library(readr)
 library(tidyverse)
 library(dplyr)
 library(ggplot2)
@@ -20,12 +21,16 @@ library(rpart.plot)
 library(vip)
 ```
 
+```{r}
+hotel_bookings <- read_csv("hotel_bookings.csv")
+```
+
 ## **Limpieza base**
 
 ```{r}
 
 booking <- hotel_bookings %>% select(
-  is_canceled, hotel, lead_time, arrival_date_month, arrival_date_year, country, adr, total_of_special_requests, adults, children, babies ,stays_in_week_nights, meal, stays_in_weekend_nights, market_segment, deposit_type, customer_type)
+  is_canceled, hotel, lead_time, arrival_date_month, arrival_date_year, country, adr, total_of_special_requests, adults, children, babies ,stays_in_week_nights, meal, stays_in_weekend_nights, market_segment, deposit_type, customer_type) %>% mutate(is_canceled = as.factor(is_canceled))
 
 glimpse(booking)
 summary(booking) 
@@ -37,7 +42,7 @@ booking <- na.omit(booking)
 
 ***CONSIDERAR AGRUPAR no_adults = children + babies.***
 
-##  **Analisis exploratorio** 
+## **Analisis exploratorio**
 
 ```{r}
 
@@ -70,19 +75,32 @@ split_booking <- initial_split(booking, prop = 0.8, strata = is_canceled)
 train_booking <- training(split_booking)
 test_booking <- testing(split_booking)
 
-booking_rf = rand_forest() |>
-  set_engine('ranger', importance = 'impurity') |>
-  set_mode('classification')
-
-fit_rf_booking <- booking_rf |> fit(is_canceled~., data=train_booking)
-
 
 receta_booking <- recipe(is_canceled ~., data= booking) |>  
-  step_normalize(all_numeric_predictors())|>
-  step_dummy(all_nominal_predictors())
+  step_normalize(all_numeric_predictors())
+
+booking_rf <- rand_forest(mtry = 2, trees= 500,  min_n = 5) |> 
+  set_engine("ranger", importance = 'impurity') |> 
+  set_mode("classification")
+
+wf_booking <- workflow() |> 
+  add_model(booking_rf) |> #agregamos el modelo
+  add_recipe(receta_booking) #agregamos la receta
+
+fit_rf_booking <-  fit(wf_booking, data=train_booking)
 
 
+pred <- predict(fit_rf_booking, test_booking) |> bind_cols(test_booking) 
 
 
+metrics(pred, truth= is_canceled, estimate= .pred_class)
+```
 
+```{r}
+fit_rf_booking %>% vip()
+```
+
+```{r}
+metricas_test_rf <- metric_set(accuracy, precision, recall, f_meas)
+pred |> metricas_test_rf(truth = is_canceled, estimate = .pred_class )
 ```
