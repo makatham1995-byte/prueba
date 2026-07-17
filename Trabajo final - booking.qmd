@@ -5,6 +5,8 @@ editor: visual
 ---
 
 ```{r}
+#| output: FALSE
+
 library(readr)
 library(tidyverse)
 library(dplyr)
