@@ -5,20 +5,20 @@ library(leaflet)
 library(rnaturalearth)
 library(rnaturalearthdata)
 
-
+# Configuración del tema basado en la paleta Azul / Celeste
 formato_dashboard <- create_theme(
   adminlte_color(
-    light_blue = "#B58A8A"
+    light_blue = "#003366"              # Azul marino para el header principal
   ),
   adminlte_sidebar(
-    dark_bg = "#705353",               
-    dark_hover_bg = "#9C6B6B",         
-    dark_color = "#F9F6F0",            
-    dark_hover_color = "#ffffff",      
-    dark_submenu_bg = "#5E4343"        
+    dark_bg = "#001F3F",                # Azul noche muy oscuro para el fondo del menú
+    dark_hover_bg = "#4A76A8",          # Celeste acero para el hover de los ítems
+    dark_color = "#F4F7FA",             # Texto del menú en off-white frío
+    dark_hover_color = "#ffffff",       # Texto blanco al pasar el mouse
+    dark_submenu_bg = "#00152B"         # Un azul todavía más oscuro para submenús si los hay
   ),
   adminlte_global(
-    content_bg = "#F9F6F0"
+    content_bg = "#F4F7FA"              # Fondo general de la app (Gris/Azul muy claro)
   )
 )
 
@@ -60,12 +60,12 @@ ui <- dashboardPage(
           font-weight: bold;
         }
         
-        
         .main-header .navbar { 
           margin-left: 230px !important; 
         }
         
-        body { color: #3A3030; font-family: 'Segoe UI', sans-serif; }
+        /* Ajuste de tipografía y color de texto para combinar con el CSS */
+        body { color: #001F3F; font-family: 'Segoe UI', sans-serif; }
         .sidebar-menu a { font-family: 'Segoe UI', sans-serif; }
       "))
     ),

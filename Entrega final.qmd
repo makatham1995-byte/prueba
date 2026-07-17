@@ -34,7 +34,6 @@ format:
 #| echo: false
 #| results: asis
 
-
 ```
 
 ## Introducción

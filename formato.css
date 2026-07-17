@@ -1,139 +1,68 @@
 /* =====================================================
-   ENTREGA THEME
+   ENTREGA THEME - AZUL / CELESTE
    Archivo: formato.css
 ===================================================== */
 
-
 /* =====================================================
-   COLOR PALETTE (Nueva: Rosa Viejo & Beige)
+   COLOR PALETTE (Azul Marino & Celeste Acero)
 
-   #B58A8A  → Rosa viejo principal
-   #9C6B6B  → Rosa viejo oscuro / gradientes / éxito
-   #D9C5B2  → Beige KPI / highlights
-   #705353  → Marrón terracota (Títulos y énfasis oscuros)
-   #F9F6F0  → Fondo general (Beige muy claro / Off-white)
-   #3A3030  → Texto principal (Marrón muy oscuro)
-   #8C7A70  → Texto secundario
+   #003366  → Azul marino principal 
+   #4A76A8  → Celeste acero / Intermedio
+   #8BB8E8  → Celeste claro para highlights / KPI
+   #001F3F  → Azul noche muy oscuro (Texto principal y énfasis)
+   #F4F7FA  → Fondo general (Blanco azulado / Off-white frío)
+   #5A6B7C  → Texto secundario / Gris azulado
    #ffffff  → Blanco
-   #F4EFF2  → Fondo callout informativo (Rosa pastel muy suave)
-   #FAF5EF  → Fondo callout positivo (Beige suave)
-===================================================== */
-
-
-
-/* =====================================================
-   BODY (FONDO GENERAL DEL DOCUMENTO)
+   #EBF2F7  → Fondo callout informativo (Celeste pastel )
+   #F0F4F8  → Fondo callout positivo (Gris/azul muy suave)
 ===================================================== */
 
 body {
-
-  /* Color de fondo general */
-  background-color: #F9F6F0;
-
-  /* Color principal del texto */
-  color: #3A3030;
-
-  /* Formato de fuente */
+  background-color: #F4F7FA;
+  color: #001F3F;
   font-family: "Segoe UI", sans-serif;
-
   line-height: 1.7;
-
   padding-bottom: 50px;
 }
 
-
-
-
-/* =====================================================
-   TITLE + LOGO
-===================================================== */
-
 .title-container {
-
   display: flex;
-
   align-items: center;
-
   gap: 25px;
-
-  background: linear-gradient(
-    90deg,
-    #B58A8A,
-    #D9C5B2 
-  );
-
+  background: linear-gradient(90deg, #003366, #4A76A8);
   padding: 30px;
-
   border-radius: 14px;
-
   margin-bottom: 40px;
 }
 
-
-
-/* Logo */ /*VER SI AGREGAMOS O No
-
-.logo-title {
-
-  width: 120px;
-
-  height: auto;
-
-  background-color: white;
-
-  padding: 10px;
-
-  border-radius: 10px;
-}
-
-
-
-/* Título */
-
 .title-container h1 {
-
   margin: 0;
-
   color: white;
-
   background: transparent;
 }
 
-
-
-/* =====================================================
-   TITULOS DE SECCIONES (H1, H2)
-===================================================== */
 h1, h2 {
-  background-color: #B58A8A; /* Fondo terracota */
-  color: #ffffff;            /* Texto blanco */
+  background-color: #003366;
+  color: #ffffff;
   padding: 12px;
   border-radius: 8px;
   margin-top: 35px;
   margin-bottom: 20px;
 }
 
-/* =====================================================
-   SUBTITULOS (Propiedades compartidas por H3 y H4)
-===================================================== */
 h3, h4 {
-  color: #705353;
+  color: #001F3F;
   font-weight: 700;
 }
 
-/* Detalles específicos solo para H3 */
 h3 {
-  border-left: 5px solid #B58A8A;
+  border-left: 5px solid #4A76A8;
   padding-left: 12px;
   margin-top: 25px;
 }
 
-/* =====================================================
-   BANNER SUPERIOR 
-===================================================== */
 .quarto-title-banner {
-  
-  background: linear-gradient(90deg, #B58A8A, #9C6B6B) !important;
+  background: linear-gradient(90deg, #003366, #4A76A8) !important;
   color: white !important;
   padding-top: 40px;
   padding-bottom: 40px;
@@ -141,113 +70,61 @@ h3 {
   margin-bottom: 30px;
 }
 
-
-
-/* =====================================================
-   NAVBAR SUPERIOR
-===================================================== */
-
 .navbar {
-
-  background-color: #B58A8A !important;
+  background-color: #003366 !important;
 }
-
-
-
-/* =====================================================
-   TOC (TABLA DE CONTENIDOS)
-===================================================== */
 
 #TOC {
-
   background-color: #ffffff;
-
-  border-left: 5px solid  #B58A8A;
-
+  border-left: 5px solid #003366;
   padding: 20px;
-
   border-radius: 10px;
-
-  box-shadow: 0px 2px 8px rgba(0,0,0,0.08);
+  box-shadow: 0px 2px 8px rgba(0,0,0,0.06);
 }
 
-
-
-/* =====================================================
-   LINKS
-===================================================== */
-
 a {
-
-  color: #705353;
-
+  color: #003366;
   font-weight: 600;
 }
 
 a:hover {
-
-  color: #B58A8A;
+  color: #4A76A8;
 }
 
-
-
-/* =====================================================
-   CALLOUTS INFORMATIVOS
-===================================================== */
 .callout-important {
-  /* Línea lateral usando el rosa viejo principal */
-  border-left: 6px solid #B58A8A;
-  /* Fondo suave rosa */
-  background-color: #F4EFF2;
+  border-left: 6px solid #003366;
+  background-color: #EBF2F7;
   border-radius: 8px;
 }
 
-/* =====================================================
-   CALLOUTS POSITIVOS
-===================================================== */
 .callout-tip {
-  /* Línea lateral usando rosa viejo oscuro */
-  border-left: 6px solid #9C6B6B;
-  /* Fondo suave beige */
-  background-color: #FAF5EF;
+  border-left: 6px solid #4A76A8;
+  background-color: #F0F4F8;
   border-radius: 8px;
 }
 
-/* =====================================================
-   BLOQUES DE CODIGO
-===================================================== */
 pre.sourceCode {
   background-color: #ffffff;
- 
-  border-left: 5px solid #9C6B6B;
+  border-left: 5px solid #4A76A8;
   border-radius: 10px;
   padding: 12px;
-  box-shadow: 0px 2px 8px rgba(0,0,0,0.05);
+  box-shadow: 0px 2px 8px rgba(0,0,0,0.04);
 }
 
-/* =====================================================
-   CODIGO INLINE
-===================================================== */
 code {
- 
-  color: #9C6B6B;
-  background-color: #FAF5EF;
+  color: #003366;
+  background-color: #EBF2F7;
   padding: 2px 6px;
   border-radius: 4px;
 }
 
-/* =====================================================
-   BOTONES
-===================================================== */
 .btn {
-
-  background-color: #B58A8A;
-  border-color: #B58A8A;
+  background-color: #003366;
+  border-color: #003366;
   color: white;
 }
 
 .btn:hover {
-  /* Efecto hover */
-  background-color: #9C6B6B;
-  border-color: #9C6B6B;
+  background-color: #4A76A8;
+  border-color: #4A76A8;
 }
