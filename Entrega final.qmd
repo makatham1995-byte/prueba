@@ -85,6 +85,7 @@ library(vip)
 #| echo: false
 #| results: asis
 
+hotel_bookings <- read_csv("hotel_bookings.csv")
 
 ```
 
