@@ -83,19 +83,76 @@ library(vip)
 ```{r}
 #| output: FALSE
 #| echo: false
-#| results: asis
 
 hotel_bookings <- read_csv("hotel_bookings.csv")
+
+```
+
+```{r}
+#| echo: false
+#| results: asis
+
+cat("Los datos utilizados para la elaboración del presente informe provienen del conjunto de datos Hotel Booking Demand disponible en Kaggle. Esta base abarca registros de reservas de hoteles, detallando aspectos como la fecha de reserva, cancelaciones, entre otras, habiéndose eliminado de forma estricta toda información de identificación personal. El origen de estos datos corresponde a la investigación “Hotel Booking Demand Datasets” (2019) desarrollada por Nuno Antonio, Ana Almeida y Luis Nunes para la publicación Data in Brief.")
+```
+
+### Limpieza de la base
+
+```{r}
+#| output: FALSE
+#| echo: false
+
+meses_orden <- c("January", "February", "March", "April", "May", "June",
+                 "July", "August", "September", "October", "November", "December")
+
+booking <- hotel_bookings %>% transmute(
+  is_canceled= is_canceled, hotel= hotel,lead_time = lead_time, 
+  arrival_date_month= arrival_date_month, arrival_date_year = arrival_date_year, country= country, total_of_special_requests= total_of_special_requests, adults = adults, no_adults = children + babies,stays_in_week_nights= stays_in_week_nights, meal =meal, stays_in_weekend_nights = stays_in_weekend_nights, market_segment = market_segment, deposit_type = deposit_type, customer_type = customer_type) %>% 
+  mutate(is_canceled = as.factor(is_canceled), arrival_date_month = factor(arrival_date_month, levels = meses_orden))
+
+summary(booking) 
+
+booking <- na.omit(booking)
 
 ```
 
 ### Tipo de Variables
 
 ```{r}
-#| output: FALSE
 #| echo: false
 #| results: asis
 
+diccionario_variables <- tibble(
+  Nombre = c(
+    "is_canceled", "hotel", "lead_time", "arrival_date_month", "arrival_date_year",
+    "country", "total_of_special_requests", "adults", "no_adults", "stays_in_week_nights",
+    "meal", "stays_in_weekend_nights", "market_segment", "deposit_type", "customer_type"
+  ),
+  Categoria = c(
+    "Factor", "Carácter", "Numérico", "Factor", "Numérico",
+    "Carácter", "Numérico", "Numérico", "Numérico", "Numérico",
+    "Carácter", "Numérico", "Carácter", "Carácter", "Carácter"
+  ),
+  Descripcion = c(
+    "Variable objetivo que indica si la reserva fue cancelada (1) o no (0).",
+    "Tipo de hotel registrado para la reserva (Resort Hotel o City Hotel).",
+    "Días transcurridos entre la fecha de reserva y la fecha de llegada.",
+    "Mes de la fecha de llegada al hotel.",
+    "Año de la fecha de llegada al hotel.",
+    "País de origen del cliente.",
+    "Número total de solicitudes especiales realizadas por el cliente.",
+    "Número de adultos incluidos en la reserva.",
+    "Número de menores incluidos en la reserva.",
+    "Número de noches de estadía en días de entre semana.",
+    "Régimen de comida contratado (ej. BB para Alojamiento y desayuno).",
+    "Número de noches de estadía en fines de semana.",
+    "Segmento de mercado al que pertenece la reserva (ej. Direct, Online TA).",
+    "Indica si el cliente realizó un depósito previo para garantizar la reserva.",
+    "Categoría del tipo de cliente (ej. Transient para individuales)."
+  )
+)
+
+# Visualizar el diccionario
+diccionario_variables |> kable()
 
 ```
 

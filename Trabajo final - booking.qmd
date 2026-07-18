@@ -36,9 +36,10 @@ hotel_bookings <- read_csv("hotel_bookings.csv")
 meses_orden <- c("January", "February", "March", "April", "May", "June",
                  "July", "August", "September", "October", "November", "December")
 
-booking <- hotel_bookings %>% select(
-  is_canceled, hotel, lead_time, arrival_date_month, arrival_date_year, country, adr, total_of_special_requests, adults, children, babies ,stays_in_week_nights, meal, stays_in_weekend_nights, market_segment, deposit_type, customer_type) %>% 
-mutate(is_canceled = as.factor(is_canceled), arrival_date_month = factor(arrival_date_month, levels = meses_orden))
+booking <- hotel_bookings %>% transmute(
+  is_canceled= is_canceled, hotel= hotel,lead_time = lead_time, 
+  arrival_date_month= arrival_date_month, arrival_date_year = arrival_date_year, country= country, total_of_special_requests= total_of_special_requests, adults = adults, no_adults = children + babies,stays_in_week_nights= stays_in_week_nights, meal =meal, stays_in_weekend_nights = stays_in_weekend_nights, market_segment = market_segment, deposit_type = deposit_type, customer_type = customer_type) %>% 
+  mutate(is_canceled = as.factor(is_canceled), arrival_date_month = factor(arrival_date_month, levels = meses_orden))
 
 glimpse(booking)
 summary(booking) 
@@ -47,8 +48,6 @@ booking <- na.omit(booking)
 
 
 ```
-
-***CONSIDERAR AGRUPAR no_adults = children + babies.***
 
 ## **Analisis exploratorio**
 
@@ -123,8 +122,32 @@ pred <- predict(fit_rf_booking, test_booking) |> bind_cols(test_booking)
 metrics(pred, truth= is_canceled, estimate= .pred_class)
 ```
 
+fit_rf_booking %\>%
+
+vip(geom = "col", mapping = aes(fill = Importance)) +
+
+scale_fill_viridis_c(option = "viridis") +
+
+labs(
+
+x = NULL,
+
+fill = "Importancia de\\nla Variable"
+
+) +
+
+theme_minimal()
+
 ```{r}
-fit_rf_booking %>% vip()
+fit_rf_booking %>% 
+  vip(mapping = aes(fill = Importance)) +
+  scale_fill_viridis_c(option = "inferno", name= "Importancia de\nla Variable") + 
+  # Opciones de colores para: "viridis", "magma", "inferno", "plasma", "cividis"
+  #\n se usa para partir el titulo en dos lineas
+  labs(x = NULL) + #no pude sacar el nombre de eje X
+  theme_minimal()
+
+
 ```
 
 ```{r}
