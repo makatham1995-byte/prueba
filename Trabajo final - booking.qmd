@@ -33,8 +33,12 @@ hotel_bookings <- read_csv("hotel_bookings.csv")
 
 ```{r}
 
+meses_orden <- c("January", "February", "March", "April", "May", "June",
+                 "July", "August", "September", "October", "November", "December")
+
 booking <- hotel_bookings %>% select(
-  is_canceled, hotel, lead_time, arrival_date_month, arrival_date_year, country, adr, total_of_special_requests, adults, children, babies ,stays_in_week_nights, meal, stays_in_weekend_nights, market_segment, deposit_type, customer_type) %>% mutate(is_canceled = as.factor(is_canceled))
+  is_canceled, hotel, lead_time, arrival_date_month, arrival_date_year, country, adr, total_of_special_requests, adults, children, babies ,stays_in_week_nights, meal, stays_in_weekend_nights, market_segment, deposit_type, customer_type) %>% 
+mutate(is_canceled = as.factor(is_canceled), arrival_date_month = factor(arrival_date_month, levels = meses_orden))
 
 glimpse(booking)
 summary(booking) 
@@ -69,6 +73,25 @@ country_top5 %>% kable()
 
 ```{r}
 booking %>% ggplot(aes(x = lead_time, fill = factor(is_canceled))) + geom_density(alpha = 0.5) +  scale_fill_manual( values = c("#2E86AB", "#E74C3C"),    labels = c("No cancelada", "Cancelada")  ) +  labs(    title = "Distribución del Lead Time",    x = "Días de anticipación",    y = "Densidad",    fill = "Estado"  ) +  theme_minimal()
+```
+
+¿Cómo varía todo en el tiempo? (estacionalidad)
+
+- Tasa de cancelación por mes: Shiny: gráfico de línea temporal, con selector de año (2015/2016/2017).
+
+<!-- -->
+
+- Precio (adr) por mes: los hoteles cobran más en temporada alta?: Shiny: el mismo eje temporal, cambiando la métrica.
+
+<!-- -->
+
+- Volumen de reservas por mes.
+
+```{r}
+
+booking %>% filter(is_canceled==1) %>%group_by(arrival_date_year, arrival_date_month)   %>% count() %>% kable()
+
+
 ```
 
 ## Modelo predictivo:
