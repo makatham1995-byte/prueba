@@ -131,3 +131,14 @@ fit_rf_booking %>% vip()
 metricas_test_rf <- metric_set(accuracy, precision, recall, f_meas)
 pred |> metricas_test_rf(truth = is_canceled, estimate = .pred_class )
 ```
+
+```{r}
+#Recursos:
+
+#FUENTE DE DATOS: https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand
+#ideas para el mapa: https://github.com/eparker12/nCoV_tracker/blob/master/app.R
+#Iconos: https://icons.getbootstrap.com/
+#idea formato app: https://github.com/rstudio/shiny-gallery/tree/master/nz-trade-dash
+#base armado documento html: https://quarto-dev.github.io/quarto-gallery/articles/html/html.html#introduction / https://github.com/quarto-dev/quarto-gallery/blob/main/articles/html/html.qmd
+# iconos shiny: https://fontawesome.com/search?c=travel-hotel&ic=free-collection
+```
