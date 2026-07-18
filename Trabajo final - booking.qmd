@@ -72,6 +72,24 @@ country_top5 %>% kable()
 
 ```{r}
 booking %>% ggplot(aes(x = lead_time, fill = factor(is_canceled))) + geom_density(alpha = 0.5) +  scale_fill_manual( values = c("#2E86AB", "#E74C3C"),    labels = c("No cancelada", "Cancelada")  ) +  labs(    title = "Distribución del Lead Time",    x = "Días de anticipación",    y = "Densidad",    fill = "Estado"  ) +  theme_minimal()
+
+
+## La distribución de los días de anticipación de la reserva presenta una fuerte asimetría hacia la derecha para ambos grupos, por lo que la mayoría de las reservas, independientemente de si se cancelan o no, se realizan con pocos días de anticipación.
+##Las reservas canceladas muestran una distribución más dispersa. Esto podría indicar que las reservas realizadas con mayor anticipación tienen una mayor tendencia a ser canceladas. Esto podría explicarse porque los clientes que reservan con mucha anticipación tienen más tiempo para modificar sus planes de viaje o encontrar alternativas.
+## Las reservas no canceladas se concentran principalmente en valores bajos de Lead Time, lo que sugiere que las reservas efectuadas cerca de la fecha de llegada tienen una menor probabilidad de cancelación,
+
+##Existe evidencia visual de una relación entre la anticipación de la reserva y su cancelación. A medida que aumenta el número de días entre la fecha de reserva y la fecha de llegada, la probabilidad de cancelación parece incrementarse. 
+```
+
+```{r}
+booking %>%  group_by(is_canceled) %>%
+  summarise(
+    lead_time_promedio = mean(lead_time),
+    mediana = median(lead_time)
+  )
+
+
+## Al menos el 50% de las reservas canceladas se realizaron con 113 días de anticipación, mientras que en el caso de las no canceladas fue con 45 días de anticipación.
 ```
 
 ¿Cómo varía todo en el tiempo? (estacionalidad)
@@ -91,6 +109,77 @@ booking %>% ggplot(aes(x = lead_time, fill = factor(is_canceled))) + geom_densit
 booking %>% filter(is_canceled==1) %>%group_by(arrival_date_year, arrival_date_month)   %>% count() %>% kable()
 
 
+```
+
+Tipo de deposito:
+
+```{r}
+
+booking %>% ggplot(aes(x = deposit_type,
+           fill = factor(is_canceled))) +
+  geom_bar(position = "fill") +
+  scale_y_continuous(labels = scales::percent) +
+  scale_fill_manual(
+    values = c("#2E86AB", "#E74C3C")
+    
+  ) +
+  labs(
+    title = "Proporción de cancelaciones según tipo de depósito",
+    x = "Tipo de depósito",
+    y = "Porcentaje de reservas",
+    fill = "Estado de la reserva"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold")
+  )
+```
+
+VER GRAFICO SOBRE EL TOTAL
+
+OPCION DEPOSITOS DENTRO DE IS CANCELED:
+
+```{r}
+booking %>% ggplot(aes(x = factor(is_canceled, label = c("No Cancela", "Cancela")),
+                       fill = deposit_type)) +
+  geom_bar(position = "fill") +
+  scale_y_continuous(labels = scales::percent) +
+  
+  labs(
+    title = "Proporción de depósito según tipo de cancelación",
+    x = NULL,
+    y = NULL,
+    fill = "Tipo de depósito"
+  ) +
+  scale_color_manual() ##REvisar colores
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold")
+  )
+
+# ¿Quiénes son los que menos cancelan? Quienes reservan sin hacer un pago previo son quienes menos cancelan de acuerdo a las observaciones, aunque podría esperarse que quienes reservaron con opción sin devolución sean quienes menos cancelan.
+  ## Del total de quienes cancelan, aunque hay mayor proporsión de reservas sin deposito previo, hay un considerable porcentaje de reservas sin devolución que igual decidieron perder la plata.
+```
+
+REVISAR INTERPRETACIÓN DE DEPOSITO VS LEAD TIME
+
+```{r}
+
+booking %>% filter (is_canceled == 1) %>% group_by(deposit_type) %>%
+  summarise(
+    lead_time_promedio = mean(lead_time),
+    mediana = median(lead_time)
+  )
+
+## El Non Refund planifican con mayor anticipación, y aunque tienen más tiempo para cambiar de opinión cancelan menos que las reservas Non Deposit. El tipo de depósito no solo está asociado a la cancelación, sino que podría estar funcionando cómo factor económico para decidir si cancelar o no. Al mismo tiempo compensa parte del riesgo que asume el hotel al aceptar reservas con tanta anticipación.
+
+## Nos llamó la atención el alto porcentaje de cancelaciones de reservas Non Refund y para buscar una explicación analizamos si existia una relación entre tipo de depósito y anticipación de la reserva (variable que ya habiamos visto que podría tener un gran impacto en la posibilidad de que una reserva se cancele o no).
+
+
+```
+
+```{r}
+booking %>% 
 ```
 
 ## Modelo predictivo:
@@ -119,40 +208,19 @@ fit_rf_booking <-  fit(wf_booking, data=train_booking)
 pred <- predict(fit_rf_booking, test_booking) |> bind_cols(test_booking) 
 
 
-metrics(pred, truth= is_canceled, estimate= .pred_class)
+metricas_test_rf <- metric_set(accuracy, precision, recall, f_meas)
+pred %>% metricas_test_rf(truth = is_canceled, estimate = .pred_class )
 ```
-
-fit_rf_booking %\>%
-
-vip(geom = "col", mapping = aes(fill = Importance)) +
-
-scale_fill_viridis_c(option = "viridis") +
-
-labs(
-
-x = NULL,
-
-fill = "Importancia de\\nla Variable"
-
-) +
-
-theme_minimal()
 
 ```{r}
 fit_rf_booking %>% 
   vip(mapping = aes(fill = Importance)) +
   scale_fill_viridis_c(option = "inferno", name= "Importancia de\nla Variable") + 
   # Opciones de colores para: "viridis", "magma", "inferno", "plasma", "cividis"
-  #\n se usa para partir el titulo en dos lineas
-  labs(x = NULL) + #no pude sacar el nombre de eje X
-  theme_minimal()
+  #\n se usa para partir el titulo en dos lineas + 
+  theme_minimal() 
 
 
-```
-
-```{r}
-metricas_test_rf <- metric_set(accuracy, precision, recall, f_meas)
-pred |> metricas_test_rf(truth = is_canceled, estimate = .pred_class )
 ```
 
 ```{r}
