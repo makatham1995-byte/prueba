@@ -80,7 +80,9 @@ booking <- na.omit(booking)
 
 ```
 
-# **Analisis exploratorio**
+# **Análisis exploratorio**
+
+Antes de empezar el análisis exploratorio específico, observamos la proporción de cancelación y su desagregación por tipo de hotel
 
 ```{r}
 
@@ -296,7 +298,7 @@ patrón general y contribuye a explicar parte del fenómeno.")
 
 ```
 
-## Modelo predictivo:
+# Modelo predictivo:
 
 ```{r}
 set.seed(123)
@@ -353,6 +355,12 @@ fit_rf_booking %>%
   
   ##En términos del negocio: son las habitaciones que el hotel dio por ocupadas y quedaron vacías.
 ```
+
+# Aplicación de Shiny
+
+# Comentarios Finales
+
+# Recursos y referencias
 
 ```{r}
 #Recursos:
