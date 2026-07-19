@@ -12,22 +12,15 @@ format:
     toc-title: "Índice"
 ---
 
-
-<div class="title-container">
-
+:::: title-container
 <i class="bi bi-house-check-fill" style="font-size: 4rem; color: #F0EAE2;"></i>
 
-<div>
-
+::: {}
 # Cancelación de Reservas Hoteleras
+:::
+::::
 
-</div>
-
-</div>
-
-
-
-# Resumen
+## Resumen
 
 ```{r}
 #| output: FALSE
@@ -56,9 +49,9 @@ library(tidymodels)
 library(ranger)
 library(rpart.plot)
 library(vip)
+library(RColorBrewer)
 
 ```
-
 
 ### Presentación del problema
 
@@ -106,8 +99,8 @@ meses_orden <- c("January", "February", "March", "April", "May", "June",
 
 booking <- hotel_bookings %>% transmute(
   is_canceled= is_canceled, hotel= hotel,lead_time = lead_time, adr= adr,
-  arrival_date_month= arrival_date_month, arrival_date_year = arrival_date_year, country= country, total_of_special_requests= total_of_special_requests, adults = adults, no_adults = children + babies,stays_in_week_nights= stays_in_week_nights, meal =meal, stays_in_weekend_nights = stays_in_weekend_nights, market_segment = market_segment, deposit_type = deposit_type, customer_type = customer_type) %>% 
-  mutate(is_canceled = as.factor(is_canceled), arrival_date_month = factor(arrival_date_month, levels = meses_orden))
+  arrival_date_month= arrival_date_month, arrival_date_year = arrival_date_year, country= country, total_of_special_requests= total_of_special_requests, adults = adults, no_adults = children + babies,stays_in_week_nights= stays_in_week_nights, meal =meal, stays_in_weekend_nights = stays_in_weekend_nights, market_segment = market_segment, deposit_type = deposit_type, customer_type = customer_type) %>% filter(country != "NULL") %>% 
+mutate(is_canceled = as.factor(is_canceled), arrival_date_month = factor(arrival_date_month, levels = meses_orden))
 
 summary(booking) 
 
@@ -168,7 +161,6 @@ diccionario_variables |> kable()
 
 ```
 
-
 ```{r}
 
 ```
@@ -180,7 +172,6 @@ diccionario_variables |> kable()
 ```{r}
 
 ```
-
 
 ```{r}
 
