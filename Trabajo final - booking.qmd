@@ -39,8 +39,8 @@ meses_orden <- c("January", "February", "March", "April", "May", "June",
 
 booking <- hotel_bookings %>% transmute(
   is_canceled= is_canceled, hotel= hotel,lead_time = lead_time, adr= adr,
-  arrival_date_month= arrival_date_month, arrival_date_year = arrival_date_year, country= country, total_of_special_requests= total_of_special_requests, adults = adults, no_adults = children + babies,stays_in_week_nights= stays_in_week_nights, meal =meal, stays_in_weekend_nights = stays_in_weekend_nights, market_segment = market_segment, deposit_type = deposit_type, customer_type = customer_type) %>% 
-  mutate(is_canceled = as.factor(is_canceled), arrival_date_month = factor(arrival_date_month, levels = meses_orden))
+  arrival_date_month= arrival_date_month, arrival_date_year = arrival_date_year, country= country, total_of_special_requests= total_of_special_requests, adults = adults, no_adults = children + babies,stays_in_week_nights= stays_in_week_nights, meal =meal, stays_in_weekend_nights = stays_in_weekend_nights, market_segment = market_segment, deposit_type = deposit_type, customer_type = customer_type) %>% filter(country != "NULL") %>% 
+mutate(is_canceled = as.factor(is_canceled), arrival_date_month = factor(arrival_date_month, levels = meses_orden))
 
 glimpse(booking)
 summary(booking) 
@@ -134,7 +134,7 @@ booking %>%
 
 ```{r}
 
-#GRAFICO DE CANCELACION POR MES DE LLEGADA
+#GRAFICO DE CANCELACION PROMEDIO POR MES DE LLEGADA
 booking %>%
   group_by(arrival_date_month) %>%
   summarise(
@@ -294,7 +294,14 @@ pred <- predict(fit_rf_booking, test_booking) |> bind_cols(test_booking)
 
 
 metricas_test_rf <- metric_set(accuracy, precision, recall, f_meas)
-pred %>% metricas_test_rf(truth = is_canceled, estimate = .pred_class )
+pred %>% metricas_test_rf(truth = is_canceled, estimate = .pred_class) 
+
+pred %>% metricas_test_rf(truth = is_canceled, estimate = .pred_class,
+                          event_level = "second") 
+##sumo el ultimo argumento para que la referencia sea correcta. porque sino toma como el evento a detectar la primera opcion (0=no). y en este caso lo que se quiere es ver cuan bueno es el modelo para predecir los que cancelan (1=si), entonces hay que avisarle que el segundo es el verdadero evento. 
+## Entonces ahora el recall puede mostrar cuantos positivos logramos detectar.
+
+## El recall antes cuando hablaba del 0 era casi perfecto. podria ser porque es casi 2/3 de las obs son no canceladas y de las canceladas tenemos menos.
 ```
 
 ```{r}
@@ -306,6 +313,16 @@ fit_rf_booking %>%
   theme_minimal() 
 
 
+```
+
+```{r}
+  conf_mat(pred, truth = is_canceled, estimate = .pred_class) %>%
+  autoplot(type = "heatmap")
+  
+  
+  ## 2470 son las cancelaciones que no se pudieron detectar.
+  
+  ##En términos del negocio: son las habitaciones que el hotel dio por ocupadas y quedaron vacías.
 ```
 
 ```{r}
