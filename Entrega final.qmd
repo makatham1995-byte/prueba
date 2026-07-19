@@ -105,7 +105,7 @@ meses_orden <- c("January", "February", "March", "April", "May", "June",
                  "July", "August", "September", "October", "November", "December")
 
 booking <- hotel_bookings %>% transmute(
-  is_canceled= is_canceled, hotel= hotel,lead_time = lead_time, 
+  is_canceled= is_canceled, hotel= hotel,lead_time = lead_time, adr= adr,
   arrival_date_month= arrival_date_month, arrival_date_year = arrival_date_year, country= country, total_of_special_requests= total_of_special_requests, adults = adults, no_adults = children + babies,stays_in_week_nights= stays_in_week_nights, meal =meal, stays_in_weekend_nights = stays_in_weekend_nights, market_segment = market_segment, deposit_type = deposit_type, customer_type = customer_type) %>% 
   mutate(is_canceled = as.factor(is_canceled), arrival_date_month = factor(arrival_date_month, levels = meses_orden))
 
@@ -123,12 +123,12 @@ booking <- na.omit(booking)
 
 diccionario_variables <- tibble(
   Nombre = c(
-    "is_canceled", "hotel", "lead_time", "arrival_date_month", "arrival_date_year",
+    "is_canceled", "hotel", "lead_time", "adr", "arrival_date_month", "arrival_date_year",
     "country", "total_of_special_requests", "adults", "no_adults", "stays_in_week_nights",
     "meal", "stays_in_weekend_nights", "market_segment", "deposit_type", "customer_type"
   ),
   Categoria = c(
-    "Factor", "Carácter", "Numérico", "Factor", "Numérico",
+    "Factor", "Carácter", "Numérico", "Numérico", "Factor", "Numérico",
     "Carácter", "Numérico", "Numérico", "Numérico", "Numérico",
     "Carácter", "Numérico", "Carácter", "Carácter", "Carácter"
   ),
@@ -136,6 +136,7 @@ diccionario_variables <- tibble(
     "Variable objetivo que indica si la reserva fue cancelada (1) o no (0).",
     "Tipo de hotel registrado para la reserva (Resort Hotel o City Hotel).",
     "Días transcurridos entre la fecha de reserva y la fecha de llegada.",
+    "Tarifa diaria por noche.",
     "Mes de la fecha de llegada al hotel.",
     "Año de la fecha de llegada al hotel.",
     "País de origen del cliente.",

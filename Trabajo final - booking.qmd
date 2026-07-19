@@ -38,7 +38,7 @@ meses_orden <- c("January", "February", "March", "April", "May", "June",
                  "July", "August", "September", "October", "November", "December")
 
 booking <- hotel_bookings %>% transmute(
-  is_canceled= is_canceled, hotel= hotel,lead_time = lead_time, 
+  is_canceled= is_canceled, hotel= hotel,lead_time = lead_time, adr= adr,
   arrival_date_month= arrival_date_month, arrival_date_year = arrival_date_year, country= country, total_of_special_requests= total_of_special_requests, adults = adults, no_adults = children + babies,stays_in_week_nights= stays_in_week_nights, meal =meal, stays_in_weekend_nights = stays_in_weekend_nights, market_segment = market_segment, deposit_type = deposit_type, customer_type = customer_type) %>% 
   mutate(is_canceled = as.factor(is_canceled), arrival_date_month = factor(arrival_date_month, levels = meses_orden))
 
@@ -148,7 +148,7 @@ booking %>%
 ```
 
 ```{r}
-booking |>filter(is_canceled == 1) |>  
+ 
 ```
 
 OPCION DEPOSITOS DENTRO DE IS CANCELED:
@@ -192,26 +192,29 @@ booking %>% filter (is_canceled == 1) %>% group_by(deposit_type) %>%
 
 ```
 
+```{r}
+booking %>%
+  group_by(deposit_type, is_canceled) %>%
+  count() %>%
+  pivot_wider(names_from = is_canceled, values_from = n) %>%
+  mutate(`Tasa de Cancelación` = paste(round(`1` / (`0` + `1`) * 100, 1), "%")) |> rename(`No cancelado` = `0`, Cancelado = `1`, `Tipo de depósito`= deposit_type) |> kable()
+```
+
 # Interpretación
 
 ```{r}
 
 cat("El tipo de depósito muestra la asociación más marcada de todo el análisis 
 exploratorio. Mientras las reservas Sin depósito previo se 
-cancelan en un 28,4 % de los casos, las de modalidad *Non Refund* —aquellas en 
-las que el pago ya fue realizado y no admite devolución— alcanzan un 99,4 % de 
+cancelan en un 28,4% de los casos, las de modalidad No reembolsable —aquellas en 
+las que el pago ya fue realizado y no admite devolución— alcanzan un 99,4% de 
 cancelación.
 
-El resultado es contraintuitivo: si el cliente ya pagó y no puede recuperar su 
-dinero, el incentivo económico apuntaría a mantener la reserva. Encontrar el 
-patrón inverso, y en un valor tan extremo, nos llevó a analizarlo con mayor 
-detalle.
+El resultado nos resulta contraintuitivo: si el cliente ya pagó y no puede recuperar su dinero, el incentivo económico apuntaría a mantener la reserva. Encontrando este  
+patrón inverso, buscamos una explicación en la anticipación de la reserva, variable que ya habíamos identificado como asociada a la cancelación. 
 
-Buscamos una explicación en la anticipación de la reserva, variable que ya 
-habíamos identificado como asociada a la cancelación. Efectivamente, entre las 
-reservas canceladas, las *Non Refund* se realizan con una anticipación 
-considerablemente mayor: una mediana de 186 días frente a 86 días en las 
-*No Deposit*. Dado que las reservas hechas con mucha anticipación dan más tiempo 
+Efectivamente, entre las reservas canceladas, las No reembolsables se realizan con una anticipación considerablemente mayor: una mediana de 186 días frente a 86 días en las 
+de Sin depósito. Dado que las reservas hechas con mucha anticipación dan más tiempo 
 a que cambien los planes del cliente, este mayor lead time es coherente con el 
 patrón general y contribuye a explicar parte del fenómeno.")
 
