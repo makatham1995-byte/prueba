@@ -301,12 +301,12 @@ server <- function(input, output) {
   #grafico estacionalidad
   output$grafico_estacionalidad <- renderPlotly({
     
-    dayos_estacionalidad <- booking %>%
+    datos_estacionalidad <- booking %>%
       group_by(arrival_date_month) %>%
-      summarise(tasa_cancelación = mean(is_canceled == 1) * 100,
+      summarise(Tasa_Cancelacion = mean(is_canceled == 1) * 100,
                 reservas= n())
     
-    plot_ly(dayos_estacionalidad, x = ~arrival_date_month, y = y_val, type = 'scatter', mode = 'lines+markers',
+    plot_ly(datos_estacionalidad, x = ~arrival_date_month, y = Tasa_Cancelacion, type = 'scatter', mode = 'lines+markers',
             line = list(color = color_linea, width = 3),
             marker = list(color = color_linea)) %>%
       layout(title = titulo,
