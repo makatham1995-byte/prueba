@@ -115,63 +115,7 @@ booking %>% filter(is_canceled==1) %>%group_by(arrival_date_year, arrival_date_m
 Tipo de deposito:
 
 ```{r}
-
-booking %>% ggplot(aes(x = deposit_type,
-           fill = factor(is_canceled))) +
-  geom_bar(position = "fill") +
-  scale_y_continuous(labels = scales::percent) +
-  scale_fill_manual(
-    values = c("#2E86AB", "#E74C3C")
-    
-  ) +
-  labs(
-    title = "Proporción de cancelaciones según tipo de depósito",
-    x = "Tipo de depósito",
-    y = "Porcentaje de reservas",
-    fill = "Estado de la reserva"
-  ) +
-  theme_minimal() +
-  theme(
-    plot.title = element_text(face = "bold")
-  )
-```
-
-VER GRAFICO SOBRE EL TOTAL
-
-otras opciones graficas:
-
-```{r}
-#otras opciones:
-
-booking %>%
-  ggplot(aes(x = deposit_type, fill = is_canceled)) +
-  geom_bar(position = "fill" )+
-  scale_fill_brewer(palette = "Pastel1", labels = c("No cancelada", "Cancelada")) +
-  scale_y_continuous(labels = scales::percent) +
-  labs(
-    title = "Proporción de cancelaciones según tipo de depósito",
-    x = "Tipo de depósito",
-    y = "Porcentaje de reservas",
-    fill = "Estado de la reserva"
-  ) +
-  theme_minimal()
-
-#2 
-
-booking %>%
-  ggplot(aes(x = deposit_type, fill = is_canceled)) +
-  geom_bar(position = "fill", alpha= 0.7 )+
-  scale_fill_viridis_d(option = "D", labels = c("No cancelada", "Cancelada")) +
-  scale_y_continuous(labels = scales::percent) +
-  labs(
-    title = "Proporción de cancelaciones según tipo de depósito",
-    x = "Tipo de depósito",
-    y = "Porcentaje de reservas",
-    fill = "Estado de la reserva"
-  ) +
-  theme_minimal()
-
-#3
+#sobre el total de reservas
 booking %>%
   ggplot(aes(x = deposit_type,
              fill = factor(is_canceled,
@@ -186,12 +130,33 @@ booking %>%
   theme_minimal()
 ```
 
+```{r}
+
+#Comportamiento dentro de cada categoria
+booking %>%
+  ggplot(aes(x = deposit_type, fill = is_canceled)) +
+  geom_bar(position = "fill" )+
+  scale_fill_brewer(palette = "Pastel1", labels = c("No cancelada", "Cancelada")) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    title = "Proporción de cancelaciones según tipo de depósito",
+    x = "Tipo de depósito",
+    y = "Porcentaje de reservas",
+    fill = "Estado de la reserva"
+  ) +
+  theme_minimal()
+```
+
+```{r}
+booking |>filter(is_canceled == 1) |>  
+```
+
 OPCION DEPOSITOS DENTRO DE IS CANCELED:
 
 ```{r}
-booking %>% ggplot(aes(x = factor(is_canceled, label = c("No Cancela", "Cancela")),
-                       fill = deposit_type)) +
+booking %>% ggplot(aes(x = factor(is_canceled, labels = c("No cancelada", "Cancelada")), fill = deposit_type)) +
   geom_bar(position = "fill") +
+  scale_fill_brewer(palette = "Pastel1", labels = c("Sin depósito", "No reembolsable", "Reembolsable"))+ 
   scale_y_continuous(labels = scales::percent) +
   
   labs(
@@ -199,9 +164,8 @@ booking %>% ggplot(aes(x = factor(is_canceled, label = c("No Cancela", "Cancela"
     x = NULL,
     y = NULL,
     fill = "Tipo de depósito"
-  ) +
-  scale_color_manual() ##REvisar colores
-  theme_minimal() +
+  ) 
+theme_minimal() +
   theme(
     plot.title = element_text(face = "bold")
   )
@@ -209,57 +173,48 @@ booking %>% ggplot(aes(x = factor(is_canceled, label = c("No Cancela", "Cancela"
 # ¿Quiénes son los que menos cancelan? Quienes reservan sin hacer un pago previo son quienes menos cancelan de acuerdo a las observaciones, aunque podría esperarse que quienes reservaron con opción sin devolución sean quienes menos cancelan.
   ## Del total de quienes cancelan, aunque hay mayor proporsión de reservas sin deposito previo, hay un considerable porcentaje de reservas sin devolución que igual decidieron perder la plata.
   
-  
-  booking %>% ggplot(aes(x = factor(is_canceled, labels = c("No cancelada", "Cancelada")), fill = deposit_type)) +
-    geom_bar(position = "fill") +
-    scale_fill_brewer(palette = "Pastel1")+
-    scale_y_continuous(labels = scales::percent) +
-    
-    labs(
-      title = "Proporción de depósito según tipo de cancelación",
-      x = NULL,
-      y = NULL,
-      fill = "Tipo de depósito"
-    ) 
-  theme_minimal() +
-    theme(
-      plot.title = element_text(face = "bold")
-    )
-  
-  
-  booking %>%
-    ggplot(aes(x = deposit_type, fill = is_canceled)) +
-    geom_bar(position = "fill" )+
-    scale_fill_brewer(palette = "Pastel1", labels = c("No cancelada", "Cancelada")) +
-    scale_y_continuous(labels = scales::percent) +
-    labs(
-      title = "Proporción de cancelaciones según tipo de depósito",
-      x = "Tipo de depósito",
-      y = "Porcentaje de reservas",
-      fill = "Estado de la reserva"
-    ) +
-    theme_minimal()
+
+
 ```
 
 REVISAR INTERPRETACIÓN DE DEPOSITO VS LEAD TIME
 
 ```{r}
 
-booking %>% filter (is_canceled == 1) %>% group_by(deposit_type) %>%
+booking %>% filter (is_canceled == 1) %>% group_by(deposit_type) %>% 
   summarise(
     lead_time_promedio = mean(lead_time),
-    mediana = median(lead_time)
-  )
+    mediana = median(lead_time),
+    reservas = n()
+  ) 
 
-## El Non Refund planifican con mayor anticipación, y aunque tienen más tiempo para cambiar de opinión cancelan menos que las reservas Non Deposit. El tipo de depósito no solo está asociado a la cancelación, sino que podría estar funcionando cómo factor económico para decidir si cancelar o no. Al mismo tiempo compensa parte del riesgo que asume el hotel al aceptar reservas con tanta anticipación.
-
-## Nos llamó la atención el alto porcentaje de cancelaciones de reservas Non Refund y para buscar una explicación analizamos si existia una relación entre tipo de depósito y anticipación de la reserva (variable que ya habiamos visto que podría tener un gran impacto en la posibilidad de que una reserva se cancele o no).
 
 
 ```
 
+# Interpretación
+
 ```{r}
-booking
+
+cat("El tipo de depósito muestra la asociación más marcada de todo el análisis 
+exploratorio. Mientras las reservas Sin depósito previo se 
+cancelan en un 28,4 % de los casos, las de modalidad *Non Refund* —aquellas en 
+las que el pago ya fue realizado y no admite devolución— alcanzan un 99,4 % de 
+cancelación.
+
+El resultado es contraintuitivo: si el cliente ya pagó y no puede recuperar su 
+dinero, el incentivo económico apuntaría a mantener la reserva. Encontrar el 
+patrón inverso, y en un valor tan extremo, nos llevó a analizarlo con mayor 
+detalle.
+
+Buscamos una explicación en la anticipación de la reserva, variable que ya 
+habíamos identificado como asociada a la cancelación. Efectivamente, entre las 
+reservas canceladas, las *Non Refund* se realizan con una anticipación 
+considerablemente mayor: una mediana de 186 días frente a 86 días en las 
+*No Deposit*. Dado que las reservas hechas con mucha anticipación dan más tiempo 
+a que cambien los planes del cliente, este mayor lead time es coherente con el 
+patrón general y contribuye a explicar parte del fenómeno.")
+
 ```
 
 ## Modelo predictivo:
