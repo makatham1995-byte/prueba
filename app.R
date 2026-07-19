@@ -8,14 +8,16 @@ library(tidyverse)
 library(plotly)
 
 mundo <- ne_countries(scale = "medium", returnclass = "sf")
+na.omit(mundo)
 hotel_bookings <- read_csv("hotel_bookings.csv")
-booking <- hotel_bookings %>% select(
+booking <- hotel_bookings  |> select(
   is_canceled, hotel, lead_time, arrival_date_month, arrival_date_year, country, adr, total_of_special_requests, 
   adults, children, babies ,stays_in_week_nights, meal, stays_in_weekend_nights, market_segment, deposit_type, customer_type) 
 #No convierto "is_canceled" a factor, para poder hacer cálculos después 
 
 booking <- na.omit(booking)
 
+#
 
 # Configuración del tema basado en la paleta Azul / Celeste
 formato_dashboard <- create_theme(
@@ -133,7 +135,7 @@ ui <- dashboardPage(
                 box(title = "Análisis Temporal", width = 12, status = "primary", solidHeader = TRUE,
                     column(width = 6,
                            selectInput("filtro_anio", "Seleccionar Año:", 
-                                       choices = c("2015", "2016", "2017"), selected = "2016")),
+                                       choices = c( "2015", "2016", "2017"), selected = "2016")),
                     column(width = 6,
                            selectInput("tipo_metrica", "Métrica a visualizar:", 
                                        choices = c("Tasa de Cancelación (%)" = "Tasa_Cancelacion", 
@@ -143,6 +145,11 @@ ui <- dashboardPage(
               fluidRow(
                 box(title = "Evolución Temporal", width = 12, status = "info",
                     plotlyOutput("grafico_temporal", height = 400))
+              ),
+              
+              fluidRow(
+                box(title = "Analisis estacionalidad", width = 12, status = "info",
+                    plotlyOutput("grafico_estacionalidad", height = 400))
               )
               # SEGUIR AGREGANDO PLOTS, TABLAS, ETC
       ),
@@ -263,6 +270,7 @@ server <- function(input, output) {
         val_adr = mean(adr, na.rm = TRUE)
       )
     
+    #grafico estacionalidad
     # Convertimos a factor para ordenar cronológicamente
     
     data_temporal$arrival_date_month <- factor(data_temporal$arrival_date_month, levels = orden_meses)
@@ -289,6 +297,23 @@ server <- function(input, output) {
              yaxis = list(title = "Valor"))
   })
   
+  
+  #grafico estacionalidad
+  output$grafico_estacionalidad <- renderPlotly({
+    
+    dayos_estacionalidad <- booking %>%
+      group_by(arrival_date_month) %>%
+      summarise(tasa_cancelación = mean(is_canceled == 1) * 100,
+                reservas= n())
+    
+    plot_ly(dayos_estacionalidad, x = ~arrival_date_month, y = y_val, type = 'scatter', mode = 'lines+markers',
+            line = list(color = color_linea, width = 3),
+            marker = list(color = color_linea)) %>%
+      layout(title = titulo,
+             xaxis = list(title = "Mes"),
+             yaxis = list(title = "Valor"))
+  })
+  
   output$mapamundi <- renderLeaflet({
     
     # Filtro por mes
@@ -298,11 +323,12 @@ server <- function(input, output) {
     }
     
    
-    datos_paises <- datos_filtrados %>%
-      group_by(country) %>%
+    datos_paises <- datos_filtrados %>%  
+      group_by(country) |>  
       summarise(
         Total_Reservas = n(), #Popularidad
-        Tasa_Cancelacion = round(mean(is_canceled) * 100, 2) #% cancelación
+        Tasa_Cancelacion = round(mean(is_canceled, na.rm=TRUE) * 100, 2), #% cancelación
+        .groups = "drop"
       )
     
     # Se une las bases de datos_pais con la de mundo para obtener las coordenadas correctas en el mapa

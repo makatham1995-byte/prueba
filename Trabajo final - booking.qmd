@@ -48,6 +48,7 @@ summary(booking)
 booking <- na.omit(booking)
 
 
+
 ```
 
 ## **Analisis exploratorio**
@@ -73,7 +74,6 @@ country_top5 %>% kable()
 
 ```{r}
 booking %>% ggplot(aes(x = lead_time, fill = factor(is_canceled))) + geom_density(alpha = 0.5) +  scale_fill_manual( values = c("#2E86AB", "#E74C3C"),    labels = c("No cancelada", "Cancelada")  ) +  labs(    title = "Distribución del Lead Time",    x = "Días de anticipación",    y = "Densidad",    fill = "Estado"  ) +  theme_minimal()
-
 
 ## La distribución de los días de anticipación de la reserva presenta una fuerte asimetría hacia la derecha para ambos grupos, por lo que la mayoría de las reservas, independientemente de si se cancelan o no, se realizan con pocos días de anticipación.
 ##Las reservas canceladas muestran una distribución más dispersa. Esto podría indicar que las reservas realizadas con mayor anticipación tienen una mayor tendencia a ser canceladas. Esto podría explicarse porque los clientes que reservan con mucha anticipación tienen más tiempo para modificar sus planes de viaje o encontrar alternativas.
@@ -107,8 +107,34 @@ booking %>%  group_by(is_canceled) %>%
 
 ```{r}
 
-booking %>% filter(is_canceled==1) %>%group_by(arrival_date_year, arrival_date_month)   %>% count() %>% kable()
+#GRAFICO DE CANCELACION POR MES
+booking %>%
+  group_by(arrival_date_month) %>%
+  summarise(tasa_cancelación = mean(is_canceled == 1) * 100,
+            reservas= n()) %>%
+  ggplot(aes(x = arrival_date_month, y = tasa_cancelación)) +
+  geom_point(aes(color = reservas), size = 4) +
+  scale_color_viridis_c(option = "inferno") +   geom_line(group = 1, color = "#AA72E6")+
+  labs(title = "Tasa de cancelación por mes",
+       x = "Mes de llegada", y = "% de cancelación") +
+  theme_minimal() 
 
+
+```
+
+```{r}
+
+booking %>%
+  group_by(arrival_date_month) %>%
+  summarise(tasa_cancelación = mean(is_canceled == 1) * 100,
+            reservas= n()) |> arrange(desc(tasa_cancelación)) |> kable(digits = 2, col.names = c("Mes de llegada", "%Cancelación", "Reservas"))
+```
+
+```{r}
+
+cat("La tasa de cancelación presenta un patrón estacional marcado. Los valores más bajos se registran en los meses de enero y noviembre, en torno al 30%, mientras que entre abril y septiembre la tasa se ubica de forma sostenida por encima del 37%, alcanzando su máximo en junio, superior al 40%. La diferencia entre los meses extremos supera los diez puntos porcentuales. 
+
+La escala de color, que representa el volumen de reservas, muestra que ese patrón acompaña al ciclo de la demanda: los meses con mayor cantidad de reservas son también aquellos en que la tasa de cancelación es más elevada, mientras que los meses de menor demanda presentan las tasas más bajas. Lo que el gráfico indica es que, en temporada alta, cada reserva individual resulta más propensa a cancelarse.")
 
 ```
 
@@ -147,10 +173,6 @@ booking %>%
   theme_minimal()
 ```
 
-```{r}
- 
-```
-
 OPCION DEPOSITOS DENTRO DE IS CANCELED:
 
 ```{r}
@@ -187,9 +209,6 @@ booking %>% filter (is_canceled == 1) %>% group_by(deposit_type) %>%
     mediana = median(lead_time),
     reservas = n()
   ) 
-
-
-
 ```
 
 ```{r}
