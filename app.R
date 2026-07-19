@@ -298,20 +298,33 @@ server <- function(input, output) {
   })
   
   
-  #grafico estacionalidad
   output$grafico_estacionalidad <- renderPlotly({
     
     datos_estacionalidad <- booking %>%
       group_by(arrival_date_month) %>%
-      summarise(Tasa_Cancelacion = mean(is_canceled == 1) * 100,
-                reservas= n())
+      summarise(
+        Tasa_Cancelacion = mean(is_canceled) * 100,
+        reservas = n(),
+        .groups = "drop"
+      )
     
-    plot_ly(datos_estacionalidad, x = ~arrival_date_month, y = Tasa_Cancelacion, type = 'scatter', mode = 'lines+markers',
-            line = list(color = color_linea, width = 3),
-            marker = list(color = color_linea)) %>%
-      layout(title = titulo,
-             xaxis = list(title = "Mes"),
-             yaxis = list(title = "Valor"))
+    datos_estacionalidad$arrival_date_month <- factor(datos_estacionalidad$arrival_date_month, levels = orden_meses)
+    datos_estacionalidad <- datos_estacionalidad[order(datos_estacionalidad$arrival_date_month), ]
+    
+    plot_ly(
+      data = datos_estacionalidad,
+      x = ~arrival_date_month,
+      y = ~Tasa_Cancelacion,
+      type = "scatter",
+      mode = "lines+markers",
+      line = list(color = "steelblue", width = 3),
+      marker = list(color = "steelblue")
+    ) %>%
+      layout(
+        title = "Tasa de cancelación por mes",
+        xaxis = list(title = "Mes"),
+        yaxis = list(title = "Tasa de cancelación (%)")
+      )
   })
   
   output$mapamundi <- renderLeaflet({
