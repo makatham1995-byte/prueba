@@ -1,10 +1,13 @@
 ---
-title: "Demanda reservas Hoteles"
+title: "Demanda y cancelación de reservas de hoteles"
+subtitle: "Trabajo final - CDR"
+author: "Florencia Diverio, Magela Tarela, Natalia Villafan"
+date: today
 format: html
 editor: visual
 ---
 
-#Introducción
+# Introducción
 
 En este trabajo utilizamos el dataset Hotel Booking Demand que contiene información de reservas realizadas en dos hoteles portugueses entre 2015 y 2017. El objetivo es:
 
@@ -44,11 +47,17 @@ library(vip)
 library(RColorBrewer) # ver si usamos, es para paleta de colores
 ```
 
+# Datos
+
 ## Importar datos:
 
 ```{r}
 hotel_bookings <- read_csv("hotel_bookings.csv")
 ```
+
+El dataset elegido para el análisis proviene de Kaggle: Hotel Booking Demand (disponible en <https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand>) y contiene 119.390 observaciones y 32 variables originales, correspondientes a reservas realizadas entre julio de 2015 y agosto de 2017 en dos hoteles de Portugal.
+
+Cada fila representa una reserva individual e incluye diferentes tipos de variables vinculadas al tiempo, características de los clientes, características de las reservas y características de tipo comercial. Para este análisis seleccionamos un subconjunto de variables que creemos importantes para responder nuestras preguntas y descartamos observaciones con valores faltantes en esas variables.
 
 ## **Limpieza base**
 
@@ -71,7 +80,7 @@ booking <- na.omit(booking)
 
 ```
 
-## **Analisis exploratorio**
+# **Analisis exploratorio**
 
 ```{r}
 
