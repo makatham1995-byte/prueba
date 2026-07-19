@@ -21,6 +21,7 @@ library(tidymodels)
 library(ranger)
 library(rpart.plot)
 library(vip)
+library(RColorBrewer) # ver si usamos, es para paleta de colores
 ```
 
 ## Importar datos:
@@ -137,6 +138,54 @@ booking %>% ggplot(aes(x = deposit_type,
 
 VER GRAFICO SOBRE EL TOTAL
 
+otras opciones graficas:
+
+```{r}
+#otras opciones:
+
+booking %>%
+  ggplot(aes(x = deposit_type, fill = is_canceled)) +
+  geom_bar(position = "fill" )+
+  scale_fill_brewer(palette = "Pastel1", labels = c("No cancelada", "Cancelada")) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    title = "Proporción de cancelaciones según tipo de depósito",
+    x = "Tipo de depósito",
+    y = "Porcentaje de reservas",
+    fill = "Estado de la reserva"
+  ) +
+  theme_minimal()
+
+#2 
+
+booking %>%
+  ggplot(aes(x = deposit_type, fill = is_canceled)) +
+  geom_bar(position = "fill", alpha= 0.7 )+
+  scale_fill_viridis_d(option = "D", labels = c("No cancelada", "Cancelada")) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    title = "Proporción de cancelaciones según tipo de depósito",
+    x = "Tipo de depósito",
+    y = "Porcentaje de reservas",
+    fill = "Estado de la reserva"
+  ) +
+  theme_minimal()
+
+#3
+booking %>%
+  ggplot(aes(x = deposit_type,
+             fill = factor(is_canceled,
+                           labels = c("No cancelada", "Cancelada")))) +
+  geom_bar() +
+  scale_fill_brewer(palette = "Pastel1") +
+  labs(
+    x = "Tipo de depósito",
+    y = "Número de reservas",
+    fill = "Estado de la reserva"
+  ) +
+  theme_minimal()
+```
+
 OPCION DEPOSITOS DENTRO DE IS CANCELED:
 
 ```{r}
@@ -179,7 +228,7 @@ booking %>% filter (is_canceled == 1) %>% group_by(deposit_type) %>%
 ```
 
 ```{r}
-booking %>% 
+booking
 ```
 
 ## Modelo predictivo:
