@@ -4,6 +4,26 @@ format: html
 editor: visual
 ---
 
+#Introducción
+
+En este trabajo utilizamos el dataset Hotel Booking Demand que contiene información de reservas realizadas en dos hoteles portugueses entre 2015 y 2017. El objetivo es:
+
+- Identificar a través del análisis exploratorio qué factores se asocian con la cancelación de una reserva; anticipación, estacionalidad, tipo de depósito, entre otros.
+
+- Ajustar un modelo predictivo que estime la probabilidad de cancelación de una reserva.
+
+- Comunicar los resultados mediante una aplicación Shiny interactiva.
+
+Nos planteamos las siguientes preguntas:
+
+- ¿Existe estacionalidad en la tasa de cancelación a lo largo del año?
+
+- ¿La anticipación con la que se realizan las reservas está asociada a una mayor probabilidad de cancelación?
+
+- ¿El tipo de depósito influye en la decisión de cancelar?
+
+- ¿Cuáles son las variables más relevantes a la hora de predecir una cancelación?
+
 ```{r}
 #| output: FALSE
 
