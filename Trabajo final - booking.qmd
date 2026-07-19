@@ -208,6 +208,37 @@ booking %>% ggplot(aes(x = factor(is_canceled, label = c("No Cancela", "Cancela"
 
 # ¿Quiénes son los que menos cancelan? Quienes reservan sin hacer un pago previo son quienes menos cancelan de acuerdo a las observaciones, aunque podría esperarse que quienes reservaron con opción sin devolución sean quienes menos cancelan.
   ## Del total de quienes cancelan, aunque hay mayor proporsión de reservas sin deposito previo, hay un considerable porcentaje de reservas sin devolución que igual decidieron perder la plata.
+  
+  
+  booking %>% ggplot(aes(x = factor(is_canceled, labels = c("No cancelada", "Cancelada")), fill = deposit_type)) +
+    geom_bar(position = "fill") +
+    scale_fill_brewer(palette = "Pastel1")+
+    scale_y_continuous(labels = scales::percent) +
+    
+    labs(
+      title = "Proporción de depósito según tipo de cancelación",
+      x = NULL,
+      y = NULL,
+      fill = "Tipo de depósito"
+    ) 
+  theme_minimal() +
+    theme(
+      plot.title = element_text(face = "bold")
+    )
+  
+  
+  booking %>%
+    ggplot(aes(x = deposit_type, fill = is_canceled)) +
+    geom_bar(position = "fill" )+
+    scale_fill_brewer(palette = "Pastel1", labels = c("No cancelada", "Cancelada")) +
+    scale_y_continuous(labels = scales::percent) +
+    labs(
+      title = "Proporción de cancelaciones según tipo de depósito",
+      x = "Tipo de depósito",
+      y = "Porcentaje de reservas",
+      fill = "Estado de la reserva"
+    ) +
+    theme_minimal()
 ```
 
 REVISAR INTERPRETACIÓN DE DEPOSITO VS LEAD TIME
