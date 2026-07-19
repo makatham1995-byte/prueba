@@ -358,17 +358,28 @@ fit_rf_booking %>%
 
 # Aplicación de Shiny
 
+Para comunicar de forma interactiva los resultados del análisis, desarrollamos un dashboard en Shiny organizado en X pestañas:
+
+- Resumen inicial: presenta el objetivo de la plataforma y algunos indicadores generales del dataset (total de reservas, rango de fechas cubierto).
+
+- Tablas y datos: permite explorar de forma interactiva la evolución temporal de la tasa de cancelación y del precio promedio (adr), seleccionando el año y la métrica a visualizar, además de un panel con la estacionalidad agregada de todo el período.
+
+- Mapa global: muestra la distribución geográfica de las reservas y de la tasa de cancelación por país de origen del huésped, con la posibilidad de filtrar por mes de llegada.
+
+Link para la visualización:
+
 # Comentarios Finales
 
 # Recursos y referencias
 
-```{r}
-#Recursos:
+- Fuente de datos: <https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand>
 
-#FUENTE DE DATOS: https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand
-#ideas para el mapa: https://github.com/eparker12/nCoV_tracker/blob/master/app.R
-#Iconos: https://icons.getbootstrap.com/
-#idea formato app: https://github.com/rstudio/shiny-gallery/tree/master/nz-trade-dash
-#base armado documento html: https://quarto-dev.github.io/quarto-gallery/articles/html/html.html#introduction / https://github.com/quarto-dev/quarto-gallery/blob/main/articles/html/html.qmd
-# iconos shiny: https://fontawesome.com/search?c=travel-hotel&ic=free-collection
-```
+- Ideas para el mapa: <https://github.com/eparker12/nCoV_tracker/blob/master/app.R>
+
+- Iconos: <https://icons.getbootstrap.com/>
+
+- Idea formato app: <https://github.com/rstudio/shiny-gallery/tree/master/nz-trade-dash>
+
+- Base armado documento html: <https://quarto-dev.github.io/quarto-gallery/articles/html/html.html#introduction> / <https://github.com/quarto-dev/quarto-gallery/blob/main/articles/html/html.qmd>
+
+- Iconos shiny: <https://fontawesome.com/search?c=travel-hotel&ic=free-collection>
