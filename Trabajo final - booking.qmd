@@ -149,15 +149,14 @@ Las reservas que incluyen menores presentan una tasa de cancelación levemente i
 
 ## Anticipación de la reserva
 
+La variable lead time se define como la cantidad de días entre la fecha en que se realiza la reserva y la fecha prevista de llegada. Estudiamos su relación con la cancelación para identificar si la anticipación de la reserva influye en las cancelaciones de las mismas.
+
 ```{r}
 booking %>% ggplot(aes(x = lead_time, fill = factor(is_canceled))) + geom_density(alpha = 0.5) +  scale_fill_manual( values = c("#2E86AB", "#E74C3C"),    labels = c("No cancelada", "Cancelada")  ) +  labs(    title = "Distribución del Lead Time",    x = "Días de anticipación",    y = "Densidad",    fill = "Estado"  ) +  theme_minimal()
 
-## La distribución de los días de anticipación de la reserva presenta una fuerte asimetría hacia la derecha para ambos grupos, por lo que la mayoría de las reservas, independientemente de si se cancelan o no, se realizan con pocos días de anticipación.
-##Las reservas canceladas muestran una distribución más dispersa. Esto podría indicar que las reservas realizadas con mayor anticipación tienen una mayor tendencia a ser canceladas. Esto podría explicarse porque los clientes que reservan con mucha anticipación tienen más tiempo para modificar sus planes de viaje o encontrar alternativas.
-## Las reservas no canceladas se concentran principalmente en valores bajos de Lead Time, lo que sugiere que las reservas efectuadas cerca de la fecha de llegada tienen una menor probabilidad de cancelación,
-
-##Existe evidencia visual de una relación entre la anticipación de la reserva y su cancelación. A medida que aumenta el número de días entre la fecha de reserva y la fecha de llegada, la probabilidad de cancelación parece incrementarse. 
 ```
+
+La distribución de los días de anticipación de la reserva muestra una asimetría hacia la derecha en ambos grupos, lo que indicaría que la mayoría de las reservas se hacen con pocos dias de anticipación. Las reservas canceladas muestran una distribución más dispersa hacia valores altos de lead time, mientras que las reservas no canceladas se concentran principalmente en valores bajos. Esta diferencia aporta evidencia visual de la relación entre la anticipación y la cancelación de las reservas: a medida que aumenta el lead time parece incrementarse la probabilidad de cancelación de la reserva. Un posible explicación podría ser que quienes reservan con mucha anticipación tienen más tiempo para cambiar sus planes.
 
 ```{r}
 booking %>%  group_by(is_canceled) %>%
@@ -166,9 +165,9 @@ booking %>%  group_by(is_canceled) %>%
     mediana = median(lead_time)
   )
 
-
-## Al menos el 50% de las reservas canceladas se realizaron con 113 días de anticipación, mientras que en el caso de las no canceladas fue con 45 días de anticipación.
 ```
+
+Al observar esta tabla se confirma lo anterior porque vemos que al menos el 50% de las reservas canceladas se hicieron con 113 días de anticipación o más, mientras que para las no canceladas la mediana es de solo 45 días.
 
 ## Estacionalidad
 
