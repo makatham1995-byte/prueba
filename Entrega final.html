@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Grupo 12">
-<meta name="dcterms.date" content="2026-07-18">
+<meta name="dcterms.date" content="2026-07-19">
 
 <title>entrega-final</title>
 <style>
@@ -52,21 +52,20 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">Índice</h2>
    
   <ul>
-  <li><a href="#resumen" id="toc-resumen" class="nav-link active" data-scroll-target="#resumen">Resumen</a>
-  <ul class="collapse">
+  <li><a href="#resumen" id="toc-resumen" class="nav-link active" data-scroll-target="#resumen">Resumen</a></li>
   <li><a href="#introducción" id="toc-introducción" class="nav-link" data-scroll-target="#introducción">Introducción</a>
   <ul class="collapse">
   <li><a href="#presentación-del-problema" id="toc-presentación-del-problema" class="nav-link" data-scroll-target="#presentación-del-problema">Presentación del problema</a></li>
   <li><a href="#métodos-aplicados" id="toc-métodos-aplicados" class="nav-link" data-scroll-target="#métodos-aplicados">Métodos aplicados</a></li>
   </ul></li>
-  <li><a href="#análisis-exploratorio" id="toc-análisis-exploratorio" class="nav-link" data-scroll-target="#análisis-exploratorio">Análisis exploratorio</a>
+  <li><a href="#datos" id="toc-datos" class="nav-link" data-scroll-target="#datos">Datos</a>
   <ul class="collapse">
   <li><a href="#fuente-de-datos" id="toc-fuente-de-datos" class="nav-link" data-scroll-target="#fuente-de-datos">Fuente de datos</a></li>
   <li><a href="#limpieza-de-la-base" id="toc-limpieza-de-la-base" class="nav-link" data-scroll-target="#limpieza-de-la-base">Limpieza de la base</a></li>
   <li><a href="#tipo-de-variables" id="toc-tipo-de-variables" class="nav-link" data-scroll-target="#tipo-de-variables">Tipo de Variables</a></li>
   <li><a href="#aspectos-relevantes" id="toc-aspectos-relevantes" class="nav-link" data-scroll-target="#aspectos-relevantes">Aspectos relevantes</a></li>
   </ul></li>
-  </ul></li>
+  <li><a href="#análisis-exploratorio" id="toc-análisis-exploratorio" class="nav-link" data-scroll-target="#análisis-exploratorio">Análisis exploratorio</a></li>
   </ul>
 </nav>
 </div>
@@ -90,7 +89,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">July 18, 2026</p>
+      <p class="date">July 19, 2026</p>
     </div>
   </div>
   
@@ -108,8 +107,9 @@ ul.task-list li input[type="checkbox"] {
 <h1>Cancelación de Reservas Hoteleras</h1>
 </section>
 </div>
-<section id="resumen" class="level1">
-<h1>Resumen</h1>
+<section id="resumen" class="level2">
+<h2 class="anchored" data-anchor-id="resumen">Resumen</h2>
+</section>
 <section id="introducción" class="level2">
 <h2 class="anchored" data-anchor-id="introducción">Introducción</h2>
 <section id="presentación-del-problema" class="level3">
@@ -119,20 +119,12 @@ ul.task-list li input[type="checkbox"] {
 <h3 class="anchored" data-anchor-id="métodos-aplicados">Métodos aplicados</h3>
 </section>
 </section>
-<section id="análisis-exploratorio" class="level2">
-<h2 class="anchored" data-anchor-id="análisis-exploratorio">Análisis exploratorio</h2>
+<section id="datos" class="level2">
+<h2 class="anchored" data-anchor-id="datos">Datos</h2>
 <section id="fuente-de-datos" class="level3">
 <h3 class="anchored" data-anchor-id="fuente-de-datos">Fuente de datos</h3>
-<pre><code>Rows: 119390 Columns: 32
-── Column specification ────────────────────────────────────────────────────────
-Delimiter: ","
-chr  (13): hotel, arrival_date_month, meal, country, market_segment, distrib...
-dbl  (18): is_canceled, lead_time, arrival_date_year, arrival_date_week_numb...
-date  (1): reservation_status_date
-
-ℹ Use `spec()` to retrieve the full column specification for this data.
-ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.</code></pre>
 <p>Los datos utilizados para la elaboración del presente informe provienen del conjunto de datos Hotel Booking Demand disponible en Kaggle. Esta base abarca registros de reservas de hoteles, detallando aspectos como la fecha de reserva, cancelaciones, entre otras, habiéndose eliminado de forma estricta toda información de identificación personal. El origen de estos datos corresponde a la investigación “Hotel Booking Demand Datasets” (2019) desarrollada por Nuno Antonio, Ana Almeida y Luis Nunes para la publicación Data in Brief.</p>
+<p><a href="https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand" title="Fuente de datos:">Hotel Booking Demand</a></p>
 </section>
 <section id="limpieza-de-la-base" class="level3">
 <h3 class="anchored" data-anchor-id="limpieza-de-la-base">Limpieza de la base</h3>
@@ -169,61 +161,66 @@ date  (1): reservation_status_date
 <td style="text-align: left;">Días transcurridos entre la fecha de reserva y la fecha de llegada.</td>
 </tr>
 <tr class="even">
+<td style="text-align: left;">adr</td>
+<td style="text-align: left;">Numérico</td>
+<td style="text-align: left;">Tarifa diaria por noche.</td>
+</tr>
+<tr class="odd">
 <td style="text-align: left;">arrival_date_month</td>
 <td style="text-align: left;">Factor</td>
 <td style="text-align: left;">Mes de la fecha de llegada al hotel.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">arrival_date_year</td>
 <td style="text-align: left;">Numérico</td>
 <td style="text-align: left;">Año de la fecha de llegada al hotel.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">country</td>
 <td style="text-align: left;">Carácter</td>
 <td style="text-align: left;">País de origen del cliente.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">total_of_special_requests</td>
 <td style="text-align: left;">Numérico</td>
 <td style="text-align: left;">Número total de solicitudes especiales realizadas por el cliente.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">adults</td>
 <td style="text-align: left;">Numérico</td>
 <td style="text-align: left;">Número de adultos incluidos en la reserva.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">no_adults</td>
 <td style="text-align: left;">Numérico</td>
 <td style="text-align: left;">Número de menores incluidos en la reserva.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">stays_in_week_nights</td>
 <td style="text-align: left;">Numérico</td>
 <td style="text-align: left;">Número de noches de estadía en días de entre semana.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">meal</td>
 <td style="text-align: left;">Carácter</td>
 <td style="text-align: left;">Régimen de comida contratado (ej. BB para Alojamiento y desayuno).</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">stays_in_weekend_nights</td>
 <td style="text-align: left;">Numérico</td>
 <td style="text-align: left;">Número de noches de estadía en fines de semana.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">market_segment</td>
 <td style="text-align: left;">Carácter</td>
 <td style="text-align: left;">Segmento de mercado al que pertenece la reserva (ej. Direct, Online TA).</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">deposit_type</td>
 <td style="text-align: left;">Carácter</td>
 <td style="text-align: left;">Indica si el cliente realizó un depósito previo para garantizar la reserva.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">customer_type</td>
 <td style="text-align: left;">Carácter</td>
 <td style="text-align: left;">Categoría del tipo de cliente (ej. Transient para individuales).</td>
@@ -234,6 +231,53 @@ date  (1): reservation_status_date
 <section id="aspectos-relevantes" class="level3">
 <h3 class="anchored" data-anchor-id="aspectos-relevantes">Aspectos relevantes</h3>
 </section>
+</section>
+<section id="análisis-exploratorio" class="level2">
+<h2 class="anchored" data-anchor-id="análisis-exploratorio">Análisis exploratorio</h2>
+<section id="proporción-de-cancelación-sobre-el-total-de-reservas" class="level4">
+<h4 class="anchored" data-anchor-id="proporción-de-cancelación-sobre-el-total-de-reservas">Proporción de cancelación sobre el total de reservas</h4>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 3
+  Estado       Reservas Proporción
+  &lt;chr&gt;           &lt;int&gt; &lt;chr&gt;     
+1 No cancelado    74745 62.86 %   
+2 Cancelado       44153 37.14 %   </code></pre>
+</div>
+</div>
+</section>
+<section id="estado-de-las-reservas-según-el-hotel" class="level4">
+<h4 class="anchored" data-anchor-id="estado-de-las-reservas-según-el-hotel">Estado de las reservas según el Hotel</h4>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 3
+# Groups:   Estado [2]
+  Estado       `City Hotel` `Resort Hotel`
+  &lt;chr&gt;               &lt;int&gt;          &lt;int&gt;
+1 No cancelado        46226          28519
+2 Cancelado           33076          11077</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 12 × 2
+# Groups:   Mes de arribo [12]
+   `Mes de arribo` Reservas
+   &lt;chr&gt;              &lt;int&gt;
+ 1 Agosto             13852
+ 2 Julio              12628
+ 3 Mayo               11779
+ 4 Octubre            11095
+ 5 Abril              11045
+ 6 Junio              10927
+ 7 Septiembre         10467
+ 8 Marzo               9739
+ 9 Febrero             8012
+10 Noviembre           6752
+11 Diciembre           6728
+12 Enero               5874</code></pre>
+</div>
+</div>
 </section>
 </section>
 
