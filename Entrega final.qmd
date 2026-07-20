@@ -70,7 +70,7 @@ library(RColorBrewer)
 
 ```
 
-## Análisis exploratorio
+## Datos
 
 ### Fuente de datos
 
@@ -88,6 +88,8 @@ hotel_bookings <- read_csv("hotel_bookings.csv")
 
 cat("Los datos utilizados para la elaboración del presente informe provienen del conjunto de datos Hotel Booking Demand disponible en Kaggle. Esta base abarca registros de reservas de hoteles, detallando aspectos como la fecha de reserva, cancelaciones, entre otras, habiéndose eliminado de forma estricta toda información de identificación personal. El origen de estos datos corresponde a la investigación “Hotel Booking Demand Datasets” (2019) desarrollada por Nuno Antonio, Ana Almeida y Luis Nunes para la publicación Data in Brief.")
 ```
+
+[Hotel Booking Demand](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand "Fuente de datos:")
 
 ### Limpieza de la base
 
@@ -162,18 +164,35 @@ diccionario_variables |> kable()
 
 ```
 
+## Análisis exploratorio
+
+#### Proporción de cancelación sobre el total de reservas
+
 ```{r}
+#| echo: false
+
+booking %>% count(is_canceled) %>% mutate(Proporción=paste((round(n/sum(n),4)*100), "%"), is_canceled= case_when(is_canceled == 0 ~ "No cancelado",
+                             TRUE ~ "Cancelado" )) |> rename(`Estado`= is_canceled, `Reservas`=n) 
+
 
 ```
 
-```{r}
+#### Estado de las reservas según el Hotel
 
+```{r}
+#| echo: false
+
+#Se modificó , agregar nuevo
+
+
+booking %>% group_by(is_canceled, hotel) %>% count() %>% pivot_wider(names_from = hotel, values_from = n) |> mutate(is_canceled= case_when(
+  is_canceled == 0 ~ "No cancelado",
+  TRUE ~ "Cancelado" )) |> rename(`Estado`= is_canceled)
 ```
 
 ```{r}
+#| echo: false
 
-```
-
-```{r}
-
+country_top5 <- booking %>% count(country) %>% slice_max(n, n=5)
+country_top5 %>% rename(País= country, Reservas= n) |> kable()
 ```
