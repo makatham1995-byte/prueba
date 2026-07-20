@@ -355,6 +355,7 @@ wf_booking <- workflow() |>
 
 fit_rf_booking <-  fit(wf_booking, data=train_booking)
 
+saveRDS(fit_rf_booking, "modelo_rf.rds")
 
 pred <- predict(fit_rf_booking, test_booking) |> bind_cols(test_booking) 
 
