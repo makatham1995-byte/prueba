@@ -387,13 +387,17 @@ Desde la perspectiva de negocio, los falsos negativos representan el error más 
 
 # Aplicación de Shiny
 
-Para comunicar de forma interactiva los resultados del análisis, desarrollamos un dashboard en Shiny organizado en X pestañas:
+Para comunicar de forma interactiva los resultados del análisis, desarrollamos un dashboard en Shiny organizado en 5 pestañas:
 
 - Resumen inicial: presenta el objetivo de la plataforma y algunos indicadores generales del dataset (total de reservas, rango de fechas cubierto).
 
 - Tablas y datos: permite explorar de forma interactiva la evolución temporal de la tasa de cancelación y del precio promedio (adr), seleccionando el año y la métrica a visualizar, además de un panel con la estacionalidad agregada de todo el período.
 
 - Mapa global: muestra la distribución geográfica de las reservas y de la tasa de cancelación por país de origen del huésped, con la posibilidad de filtrar por mes de llegada.
+
+- Modelo predictivo:
+
+- Resultados:
 
 Link para la visualización:
 
