@@ -1,6 +1,4 @@
 ---
-title: "Demanda y cancelación de reservas de hoteles"
-subtitle: "Trabajo final - CDR"
 author: "Florencia Diverio, Magela Tarela, Natalia Villafan"
 date: today
 
@@ -20,13 +18,6 @@ format:
 # Cancelación de Reservas Hoteleras
 :::
 ::::
-
-## Resumen
-
-```{r}
-#| echo: false 
-#| results: asis 
-```
 
 ## Introducción
 
@@ -105,13 +96,13 @@ booking <- na.omit(booking)
 
 *Para los fines de este estudio, y con el propósito de optimizar el análisis exploratorio y el modelado predictivo, se aplicó un proceso de depuración estructurado en los siguientes pasos:*
 
-- ***Selección de Variables y Descartes:** Se preseleccionaron 17 variables teóricamente relevantes para predecir la cancelación. En este proceso, se descartaron atributos con un alto porcentaje de datos faltantes, como company (94 %) y agent (14 %). Asimismo, se excluyeron reservation_status y reservation_status_date; al registrar el desenlace final de la reserva, estas variables están determinadas por la propia cancelación y no pueden ser utilizadas como predictores en el modelo.*
+- ***Selección de Variables y Descartes:** Se preseleccionaron 17 variables teóricamente relevantes para predecir la cancelación. En este proceso, se descartaron atributos con un alto porcentaje de datos faltantes, como **company** (94 %) y agent (14 %). Asimismo, se excluyeron **reservation_status** y **reservation_status_date**; al registrar el desenlace final de la reserva, estas variables están determinadas por la propia cancelación y no pueden ser utilizadas como predictores en el modelo.*
 
-- ***Reestructuración y Formato:** Se consolidó la presencia de menores creando la variable sintética no_adults (suma de children y babies). Además, la variable objetivo is_canceled se convirtió a factor para los algoritmos de clasificación, y los meses en arrival_date_month se ordenaron cronológicamente (de enero a diciembre) para asegurar una correcta visualización.*
+- ***Reestructuración y Formato:** Se consolidó la presencia de menores creando la variable sintética no_adults (suma de children y babies). Además, la variable objetivo **is_canceled** se convirtió a factor para los algoritmos de clasificación, y los meses en **arrival_date_month** se ordenaron cronológicamente (de enero a diciembre) para asegurar una correcta visualización.*
 
-- ***Tratamiento de Valores Nulos y Faltantes:** Se eliminaron las filas con valores faltantes (NA) y registros con el texto "NULL" en la variable country (principalmente reservas sin país de origen registrado). Esta depuración redujo el conjunto a **118,898 observaciones**. Se trata de una decisión metodológica conservadora, ya que las casi 500 filas descartadas representan menos del 0.5 % del total de los datos, por lo que su exclusión no compromete la representatividad de la muestra.*
+- ***Tratamiento de Valores Nulos y Faltantes:** Se eliminaron las filas con valores faltantes (NA) y registros con el texto "NULL" en la variable **country** (principalmente reservas sin país de origen registrado). Esta depuración redujo el conjunto a **118.898 observaciones**. Se trata de una decisión metodológica conservadora, ya que las casi 500 filas descartadas representan menos del 0,5 % del total de los datos, por lo que su exclusión no compromete la representatividad de la muestra.*
 
-*Como resultado, se obtuvo una base limpia y optimizada denominada booking, lista para el análisis.*
+*Como resultado, se obtuvo una base limpia y optimizada denominada **booking**, lista para el análisis.*
 
 ### Tipo de Variables
 
@@ -155,39 +146,33 @@ diccionario_variables |> kable()
 
 ```
 
-### Aspectos relevantes
+## **Análisis exploratorio**
+
+*Comenzamos realizando una exploración general de los datos con el objetivo de comprender mejos sus características.*
+
+*En primer lugar observamos la proporción de cancelación y su desagregación por tipo de hotel.*
 
 ```{r}
-#| output: FALSE
 #| echo: false
-
-#Ejemplo: cantidad de observaciones, etc.
-
-```
-
-# **Análisis exploratorio**
-
-Comenzamos realizando una exploración general de los datos con el objetivo de comprender mejos sus características.
-
-En primer lugar observamos la proporción de cancelación y su desagregación por tipo de hotel.
-
-```{r}
-
-booking %>% count(is_canceled) %>% mutate(prop=paste((round(n/sum(n),4)*100), "%"))
+#| results: asis
+booking %>% count(is_canceled) %>% mutate(Proporción=paste((round(n/sum(n),4)*100), "%"), is_canceled= case_when(is_canceled == 0 ~ "No cancelado",                                                    TRUE ~ "Cancelado" )) |> rename(`Estado`= is_canceled, `Reservas`=n) |>  kable()
 
 ```
 
-En primer lugar, observamos que la mayoría de las reservas no fueron canceladas. En total un 37,14% de las reservas del dataset corresponden a cancelaciones.
+*En primer lugar, observamos que la mayoría de las reservas no fueron canceladas. En total un 37,14% de las reservas del dataset corresponden a cancelaciones.*
 
-Luego, nos interesa explorar el comportamiento de las cancelaciones considerando el tipo de hotel.
+*Luego, nos interesa explorar el comportamiento de las cancelaciones considerando el tipo de hotel.*
 
 ```{r}
-booking %>% group_by(hotel) %>% count() %>% pivot_wider(names_from = hotel, values_from = n)
+#| echo: false
+#| results: asis
+booking %>% group_by(hotel) %>% count() %>% pivot_wider(names_from = hotel, values_from = n) |> kable()
 
 ```
 
 ```{r}
-
+#| echo: false
+#| results: asis
 booking %>% 
   group_by(hotel, is_canceled) %>% 
   summarise(n = n(), .groups = "drop") %>% 
@@ -197,25 +182,30 @@ booking %>%
   pivot_wider(
     names_from = is_canceled,
     values_from = prop) %>% 
-  rename(`No cancelado`= `0`, `Cancelado`= `1` )
+  rename(`No cancelado`= `0`, `Cancelado`= `1`, Hotel= hotel ) |> kable()
 
 ```
 
-El City Hotel concentra una mayor cantidad de reservas y tiene una mayor proporción de cancelación en comparación con el Resort Hotel, 41,71% contra 27,98% respectivamente.
+*El City Hotel concentra una mayor cantidad de reservas y tiene una mayor proporción de cancelación en comparación con el Resort Hotel, 41,71% contra 27,98% respectivamente.*
 
-Seguimos con la exploración de la procedencia de los húespedes, utilizando la variable country.
+*Seguimos con la exploración de la procedencia de los húespedes, utilizando la variable **country**.*
 
 ```{r}
+#| echo: false
+#| results: asis
 country_top5 <- booking %>% count(country) %>% slice_max(n, n=5)
-country_top5 %>% kable()
+country_top5 %>% rename(`País de origen`= country, Reservas= n) |>  kable()
 
 ```
 
-Dado que ambos hoteles se encuentran en Portugal, los huéspedes de nacionalidad portuguesa representan la mayor proporción de reservas, lo que sugiere un fuerte turismo interno. Siguen en el top varios países europeos vecinos.
+*Dado que ambos hoteles se encuentran en Portugal, los huéspedes de nacionalidad portuguesa representan la mayor proporción de reservas, lo que sugiere un fuerte turismo interno. Siguen en el top varios países europeos vecinos.*
 
-En tercer lugar, analizamos la relación entre las cancelaciones y la presencia de menores, utilizando la variable que construimos a partir de las variables children y babies.
+*En tercer lugar, analizamos la relación entre las cancelaciones y la presencia de menores, utilizando la variable sintética **no_adults** que construimos a partir de las variables **children** y **babies**.*
 
 ```{r}
+#| echo: false
+#| results: asis
+
 booking %>% mutate(no_adults =
                      case_when(
                        no_adults > 0 ~ "con menores",
@@ -224,40 +214,52 @@ booking %>% mutate(no_adults =
         group_by(is_canceled, no_adults) %>% count()  %>%
   pivot_wider(names_from = is_canceled, values_from = n) %>%  
    mutate(Proporción=paste(round(`1` / (`0` + `1`) * 100, 2), "%")) %>%  
-    rename(`No cancelado`= `0`, `Cancelado`= `1` )
+    rename(`No cancelado`= `0`, `Cancelado`= `1`, Estado= no_adults ) |> kable()
 
 ```
 
-Las reservas que incluyen menores presentan una tasa de cancelación levemente inferior a las realizadas únicamente por adultos: 34,98% frente a 37,32%, por lo que la presencia de menores no parece ser un factor determinante en la cancelación de las reservas.
+*Las reservas que incluyen menores presentan una tasa de cancelación levemente inferior a las realizadas únicamente por adultos: 34,98% frente a 37,32%, por lo que la presencia de menores no parece ser un factor determinante en la cancelación de las reservas.*
 
-## Anticipación de la reserva
+### Anticipación de la reserva
 
-La variable lead time se define como la cantidad de días entre la fecha en que se realiza la reserva y la fecha prevista de llegada. Estudiamos su relación con la cancelación para identificar si la anticipación de la reserva influye en las cancelaciones de las mismas.
+*La variable **lead_time** se define como la cantidad de días entre la fecha en que se realiza la reserva y la fecha prevista de llegada. Estudiamos su relación con la cancelación para identificar si la anticipación de la reserva influye en las cancelaciones de las mismas.*
 
 ```{r}
-booking %>% ggplot(aes(x = lead_time, fill = factor(is_canceled))) + geom_density(alpha = 0.5) +  scale_fill_manual( values = c("#2E86AB", "#E74C3C"),    labels = c("No cancelada", "Cancelada")  ) +  labs(    title = "Distribución del Lead Time",    x = "Días de anticipación",    y = "Densidad",    fill = "Estado"  ) +  theme_minimal()
+#| echo: false
+#| results: asis
+booking %>% ggplot(aes(x = lead_time, fill = factor(is_canceled))) + geom_density(alpha = 0.5) +scale_fill_viridis_d(
+  option = "B",
+  begin = 0.2,
+  end = 0.8,
+  labels = c("No cancelada", "Cancelada")
+) +  labs(    title = "Distribución de la anticipación de la reserva",    x = "Días de anticipación",    y = "Densidad",    fill = "Estado"  ) +  theme_minimal()
 
 ```
 
-La distribución de los días de anticipación de la reserva muestra una asimetría hacia la derecha en ambos grupos, lo que indicaría que la mayoría de las reservas se hacen con pocos dias de anticipación. Las reservas canceladas muestran una distribución más dispersa hacia valores altos de lead time, mientras que las reservas no canceladas se concentran principalmente en valores bajos. Esta diferencia aporta evidencia visual de la relación entre la anticipación y la cancelación de las reservas: a medida que aumenta el lead time parece incrementarse la probabilidad de cancelación de la reserva. Un posible explicación podría ser que quienes reservan con mucha anticipación tienen más tiempo para cambiar sus planes.
+*La distribución de los días de anticipación de la reserva muestra una asimetría hacia la derecha en ambos grupos, lo que indicaría que la mayoría de las reservas se hacen con pocos dias de anticipación. Las reservas canceladas muestran una distribución más dispersa hacia valores altos de **lead_time**, mientras que las reservas no canceladas se concentran principalmente en valores bajos. Esta diferencia aporta evidencia visual de la relación entre la anticipación y la cancelación de las reservas: a medida que aumenta el **lead_time** parece incrementarse la probabilidad de cancelación de la reserva. Un posible explicación podría ser que quienes reservan con mucha anticipación tienen más tiempo para cambiar sus planes.*
+
+#### Características 
 
 ```{r}
+#| echo: false
+#| results: asis
 booking %>%  group_by(is_canceled) %>%
   summarise(
-    lead_time_promedio = mean(lead_time),
-    mediana = median(lead_time)
-  )
+    `Promedio` = round(mean(lead_time),0),
+    Mediana = median(lead_time)
+  ) |> mutate(is_canceled= case_when(is_canceled == 0 ~ "No cancelado",                                                    TRUE ~ "Cancelado" )) |> rename(Estado=is_canceled) |>  kable()
 
 ```
 
-Al observar esta tabla se confirma lo anterior porque vemos que al menos el 50% de las reservas canceladas se hicieron con 113 días de anticipación o más, mientras que para las no canceladas la mediana es de solo 45 días.
+*Al observar esta tabla se confirma lo anterior porque vemos que al menos el 50% de las reservas canceladas se hicieron con 113 días de anticipación o más, mientras que para las no canceladas la mediana es de solo 46 días.*
 
-## Estacionalidad
+### Estacionalidad
 
-Nos interesa ver cómo varían en el tiempo la tasa de cancelación, la cantidad de reservas y el precio promedio. Se puede ver estas evoluciones de forma interactiva en Shiny, donde se puede seleccionar el año y la métrica a visualizar.
+*Nos interesa ver cómo varían en el tiempo la tasa de cancelación, la cantidad de reservas y el precio promedio. Se puede ver estas evoluciones de forma interactiva en Shiny, donde se puede seleccionar el año y la métrica a visualizar.*
 
 ```{r}
-#GRAFICO DE CANCELACION POR MES Y AÑO
+#| echo: false
+#| results: asis
 booking %>%
   mutate(
     fecha = ymd(paste(arrival_date_year,
@@ -275,7 +277,7 @@ booking %>%
   scale_x_date(date_labels = "%b %Y", date_breaks = "2 months") +
   labs(
     title = "Evolución mensual de la tasa de cancelación",
-    x = "Mes",
+    x = NULL,
     y = "% de cancelación",
     color = "Reservas"
   ) +
