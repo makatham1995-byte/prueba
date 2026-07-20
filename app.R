@@ -207,7 +207,7 @@ ui <- dashboardPage(
                   title = "Configuración del Mapa", width = 12, status = "primary", solidHeader = TRUE,
                   column(width = 6,
                          selectInput("metrica", "Selecciona la métrica a visualizar:",
-                                     choices = c("País de origen de los huéspedes de las reservas" = "Total_Reservas",
+                                     choices = c("Demanda por pais del huesped" = "Total_Reservas",
                                                  "Porcentaje de Cancelación (%)" = "Tasa_Cancelacion"))
                   ),
                   column(width = 6,
@@ -481,11 +481,16 @@ server <- function(input, output) {
     )
     
     # Textos interactivos al pasar el mouse:
+    metrica_activa <- input$metrica
     labels <- sprintf(
-      "<strong>%s</strong><br/>Total Reservas: %s<br/>Tasa Cancelación: %s",
-      mapa_dinamico$name, 
+      "<strong>%s</strong><br/>%sReservas: %s%s<br/>%sCancelación: %s%s",
+      mapa_dinamico$name,
+      ifelse(metrica_activa == "Total_Reservas", "<strong>", ""),
       coalesce(as.character(mapa_dinamico$Total_Reservas), "Sin datos"),
-      coalesce(paste0(as.character(mapa_dinamico$Tasa_Cancelacion), "%"), "Sin datos")
+      ifelse(metrica_activa == "Total_Reservas", "</strong>", ""),
+      ifelse(metrica_activa == "Tasa_Cancelacion", "<strong>", ""),
+      coalesce(paste0(as.character(mapa_dinamico$Tasa_Cancelacion), "%"), "Sin datos"),
+      ifelse(metrica_activa == "Tasa_Cancelacion", "</strong>", "")
     ) %>% lapply(htmltools::HTML)
     
     # Construcción del mapa interactivo
