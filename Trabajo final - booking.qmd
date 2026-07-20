@@ -25,6 +25,8 @@ Nos planteamos las siguientes preguntas:
 
 - ¿El tipo de depósito influye en la decisión de cancelar?
 
+- ¿Que la reserva incluya menores de edad hace que se cancelen más o menos?
+
 - ¿Cuáles son las variables más relevantes a la hora de predecir una cancelación?
 
 ```{r}
@@ -82,16 +84,36 @@ booking <- na.omit(booking)
 
 # **Análisis exploratorio**
 
-Antes de empezar el análisis exploratorio específico, observamos la proporción de cancelación y su desagregación por tipo de hotel
+Comenzamos explorando los datos de forma general para conocerlos mejor.
+
+En primer lugar observamos la proporción de cancelación y su desagregación por tipo de hotel.
 
 ```{r}
 
 booking %>% count(is_canceled) %>% mutate(prop=paste((round(n/sum(n),4)*100), "%"))
+
+## En una primer mirada general, vemos que existe una mayor cantidad de reservas no canceladas que canceladas. Un 37,14% de las reservas del dataset se clasifican como Canceladas.
+```
+
+```{r}
+booking %>% group_by(hotel) %>% count() %>% pivot_wider(names_from = hotel, values_from = n)
+
 ```
 
 ```{r}
 
-booking %>% group_by(is_canceled, hotel) %>% count() %>% pivot_wider(names_from = hotel, values_from = n) 
+booking %>% 
+  group_by(hotel, is_canceled) %>% 
+  summarise(n = n(), .groups = "drop") %>% 
+  group_by(hotel) %>% 
+  mutate(prop =paste(round( (n / sum(n))*100, 2),"%")) %>% 
+  select(-n) %>% 
+  pivot_wider(
+    names_from = is_canceled,
+    values_from = prop) %>% 
+  rename(`No cancelado`= `0`, `Cancelado`= `1` )
+
+##El City Hotel presenta una mayor cantidad de reservas y una mayor proporción de cancelación respecto al Resort Hotel; 41,71% contra un 27,98%.
 ```
 
 ```{r}
@@ -101,6 +123,33 @@ booking %>% group_by(arrival_date_month) %>% count(sort = TRUE)
 ```{r}
 country_top5 <- booking %>% count(country) %>% slice_max(n, n=5)
 country_top5 %>% kable()
+```
+
+```{r}
+booking %>% mutate(no_adults =
+                     case_when(
+                       no_adults > 0 ~ "con menores",
+                       TRUE ~ "sin menores")
+                   ) %>% 
+        group_by(is_canceled, no_adults) %>% count()  %>%
+  pivot_wider(names_from = is_canceled, values_from = n) %>%  
+   mutate(Proporción=paste(round(`1` / (`0` + `1`) * 100, 1), "%")) %>%  
+    rename(`No cancelado`= `0`, `Cancelado`= `1` )
+
+##Las reservas que incluyen menores de edad tienden a cancelarse menos que las reservas que no tienen.
+```
+
+```{r}
+booking %>% mutate(no_adults =
+                     case_when(
+                       no_adults > 0 ~ "con menores",
+                       TRUE ~ "sin menores")
+) summarise(tasa_cancelación = mean(is_canceled == 1) * 100,
+            reservas= n())
+  
+  pivot_wider(names_from = is_canceled, values_from = n) %>%  
+  mutate(Proporción=paste(round(`1` / (`0` + `1`) * 100, 1), "%")) %>%  
+  rename(`No cancelado`= `0`, `Cancelado`= `1` )
 ```
 
 ```{r}
@@ -353,7 +402,7 @@ fit_rf_booking %>%
   
   ## 2470 son las cancelaciones que no se pudieron detectar.
   
-  ##En términos del negocio: son las habitaciones que el hotel dio por ocupadas y quedaron vacías.
+  ##En términos del negocio: son las habitaciones que el hotel dio por ocupadas y quedaron vacías (el hotel asume que no se cancelan y se terminan cancelando)
 ```
 
 # Aplicación de Shiny
