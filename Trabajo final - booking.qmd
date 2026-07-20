@@ -321,6 +321,10 @@ Observamos que entre las reservas canceladas, las no reembolsables se realizan c
 
 # Modelo predictivo:
 
+Luego del análisis exploratorio ajustamos un Random Forest para predecir la variable is_canceled a partir de las variables disponibles y analizadas previamente: lead time, estacionalidad y tipo de depósito.
+
+Elegimos este modelo porque maneja bien relaciones no lineales e interacciones entre variables, como la que encontramos entre depósito y lead time, sin necesidad de especificarlas manualmente, y porque permite obtener una medida de importancia de variables.
+
 ```{r}
 set.seed(123)
 split_booking <- initial_split(booking, prop = 0.8, strata = is_canceled)
@@ -357,6 +361,10 @@ pred %>% metricas_test_rf(truth = is_canceled, estimate = .pred_class,
 ## El recall antes cuando hablaba del 0 era casi perfecto. podria ser porque es casi 2/3 de las obs son no canceladas y de las canceladas tenemos menos.
 ```
 
+Para evaluar la capacidad del modelo detectando las cancelaciones las métricas se calculan considerando como evento positivo el 1=Cancelado. De esta forma el recall representa la proporción de reservas canceladas que el modelo logra identificar correctamente. Si se utilizara la configuración por defecto el evento positivo sería 0=No cancelado y se tendría un recall mucho mayor, porque las reservas no canceladas representan la mayoría de las observaciones.
+
+Una vez considerado este criterio, el modelo obtuvo un accuracy de 85,71% lo que indicaría que clasifica correctamente la mayoría de las reservas. La precisión es de 86,20%, esto significa que el modelo predice que una reserva será cancelada de forma correcta en la mayoría de los casos. El recall indica que el modelo logra identificar el 73,23% de las reservas que se cancelan. Por último, el F1 es de 79,18% mostrando un buen equilibrio entre presición y recall.
+
 ```{r}
 fit_rf_booking %>% 
   vip(mapping = aes(fill = Importance)) +
@@ -368,6 +376,8 @@ fit_rf_booking %>%
 
 ```
 
+El gráfico de importancia de variables confirma algunos de los patrones y particularidades discutidos en el análisis exploratorio. Las variables lead_time y adr son las más relevantes para predecir la cancelación, junto con deposit_type y arrival_date_month.
+
 ```{r}
   conf_mat(pred, truth = is_canceled, estimate = .pred_class) %>%
   autoplot(type = "heatmap")
@@ -377,6 +387,8 @@ fit_rf_booking %>%
   
   ##En términos del negocio: son las habitaciones que el hotel dio por ocupadas y quedaron vacías (el hotel asume que no se cancelan y se terminan cancelando)
 ```
+
+Comentarios matriz de confusion
 
 # Aplicación de Shiny
 
