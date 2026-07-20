@@ -24,7 +24,6 @@ format:
 ## Resumen
 
 ```{r}
-#| output: FALSE 
 #| echo: false 
 #| results: asis 
 ```
@@ -72,22 +71,23 @@ library(vip)
 library(RColorBrewer)
 ```
 
-# Datos
-
-## Importar datos:
+## Datos
 
 ```{r}
+#| output: false
+#| echo: false
 hotel_bookings <- read_csv("hotel_bookings.csv")
 ```
 
-El dataset elegido para el análisis proviene de Kaggle: Hotel Booking Demand (disponible en <https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand>) y contiene 119.390 observaciones y 32 variables originales, correspondientes a reservas realizadas entre julio de 2015 y agosto de 2017 en dos hoteles de Portugal.
+*El conjunto de datos seleccionado para este análisis proviene de la plataforma Kaggle: [Hotel Booking Demand](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand "Fuente de datos:"). Este dataset original consta de 119.390 observaciones y 32 variables que detallan las reservas realizadas entre julio de 2015 y agosto de 2017 en dos hoteles situados en Portugal.*
 
-Cada fila representa una reserva individual e incluye diferentes tipos de variables vinculadas al tiempo, características de los clientes, características de las reservas y características de tipo comercial. Para este análisis seleccionamos un subconjunto de variables que creemos importantes para responder nuestras preguntas y descartamos observaciones con valores faltantes en esas variables.
+*Cada registro representa una reserva individual e incluye diferentes tipos de variables vinculadas al tiempo, características de los clientes, características de las reservas y características de tipo comercial.*
 
-## **Limpieza base**
+### **Limpieza de la base**
 
 ```{r}
-
+#| output: false
+#| echo: false
 meses_orden <- c("January", "February", "March", "April", "May", "June",
                  "July", "August", "September", "October", "November", "December")
 
@@ -101,7 +101,67 @@ summary(booking)
 
 booking <- na.omit(booking)
 
+```
 
+*Para los fines de este estudio, y con el propósito de optimizar el análisis exploratorio y el modelado predictivo, se aplicó un proceso de depuración estructurado en los siguientes pasos:*
+
+- ***Selección de Variables y Descartes:** Se preseleccionaron 17 variables teóricamente relevantes para predecir la cancelación. En este proceso, se descartaron atributos con un alto porcentaje de datos faltantes, como company (94 %) y agent (14 %). Asimismo, se excluyeron reservation_status y reservation_status_date; al registrar el desenlace final de la reserva, estas variables están determinadas por la propia cancelación y no pueden ser utilizadas como predictores en el modelo.*
+
+- ***Reestructuración y Formato:** Se consolidó la presencia de menores creando la variable sintética no_adults (suma de children y babies). Además, la variable objetivo is_canceled se convirtió a factor para los algoritmos de clasificación, y los meses en arrival_date_month se ordenaron cronológicamente (de enero a diciembre) para asegurar una correcta visualización.*
+
+- ***Tratamiento de Valores Nulos y Faltantes:** Se eliminaron las filas con valores faltantes (NA) y registros con el texto "NULL" en la variable country (principalmente reservas sin país de origen registrado). Esta depuración redujo el conjunto a **118,898 observaciones**. Se trata de una decisión metodológica conservadora, ya que las casi 500 filas descartadas representan menos del 0.5 % del total de los datos, por lo que su exclusión no compromete la representatividad de la muestra.*
+
+*Como resultado, se obtuvo una base limpia y optimizada denominada booking, lista para el análisis.*
+
+### Tipo de Variables
+
+```{r}
+#| echo: false
+#| results: asis
+
+diccionario_variables <- tibble(
+  Nombre = c(
+    "is_canceled", "hotel", "lead_time", "adr", "arrival_date_month", "arrival_date_year",
+    "country", "total_of_special_requests", "adults", "no_adults", "stays_in_week_nights",
+    "meal", "stays_in_weekend_nights", "market_segment", "deposit_type", "customer_type"
+  ),
+  Categoria = c(
+    "Factor", "Carácter", "Numérico", "Numérico", "Factor", "Numérico",
+    "Carácter", "Numérico", "Numérico", "Numérico", "Numérico",
+    "Carácter", "Numérico", "Carácter", "Carácter", "Carácter"
+  ),
+  Descripcion = c(
+    "Variable objetivo que indica si la reserva fue cancelada (1) o no (0).",
+    "Tipo de hotel registrado para la reserva (Resort Hotel o City Hotel).",
+    "Días transcurridos entre la fecha de reserva y la fecha de llegada.",
+    "Tarifa diaria por noche.",
+    "Mes de la fecha de llegada al hotel.",
+    "Año de la fecha de llegada al hotel.",
+    "País de origen del cliente.",
+    "Número total de solicitudes especiales realizadas por el cliente.",
+    "Número de adultos incluidos en la reserva.",
+    "Número de menores incluidos en la reserva.",
+    "Número de noches de estadía en días de entre semana.",
+    "Régimen de comida contratado (ej. BB para Alojamiento y desayuno).",
+    "Número de noches de estadía en fines de semana.",
+    "Segmento de mercado al que pertenece la reserva (ej. Direct, Online TA).",
+    "Indica si el cliente realizó un depósito previo para garantizar la reserva.",
+    "Categoría del tipo de cliente (ej. Transient para individuales)."
+  )
+)
+
+# Visualizar el diccionario
+diccionario_variables |> kable()
+
+```
+
+### Aspectos relevantes
+
+```{r}
+#| output: FALSE
+#| echo: false
+
+#Ejemplo: cantidad de observaciones, etc.
 
 ```
 
