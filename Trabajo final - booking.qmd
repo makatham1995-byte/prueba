@@ -389,19 +389,41 @@ Desde la perspectiva de negocio, los falsos negativos representan el error más 
 
 Para comunicar de forma interactiva los resultados del análisis, desarrollamos un dashboard en Shiny organizado en 5 pestañas:
 
-- Resumen inicial: presenta el objetivo de la plataforma y algunos indicadores generales del dataset (total de reservas, rango de fechas cubierto).
+- Resumen inicial: presenta el objetivo de la plataforma y algunos indicadores generales del dataset.
 
 - Tablas y datos: permite explorar de forma interactiva la evolución temporal de la tasa de cancelación y del precio promedio (adr), seleccionando el año y la métrica a visualizar, además de un panel con la estacionalidad agregada de todo el período.
 
-- Mapa global: muestra la distribución geográfica de las reservas y de la tasa de cancelación por país de origen del huésped, con la posibilidad de filtrar por mes de llegada.
+- Mapa global: muestra la distribución geográfica y de la tasa de cancelación por país de origen del huésped, con la posibilidad de filtrar por mes de llegada.
 
-- Modelo predictivo:
+- Modelo predictivo: permite ingresar las características de una reserva hipotética (tipo de hotel, anticipación, tarifa promedio, mes de llegada, tipo de depósito y país de origen) y obtener, a partir del Random Forest entrenado, la probabilidad estimada de que esa reserva se cancele.
 
-- Resultados:
+- Resultados: resume los hallazgos del analisis exploratorio: anticipación, estacionalidad, tipo de depósito y presencia de menores. Se visualiza de forma conjunta los factores que explican mejor la cancelación de una reserva a través del gráfico de importancia de variables del modelo.
 
 Link para la visualización:
 
 # Comentarios Finales
+
+El análisis exploratorio y el modelo predictivo nos permiten concluir:
+
+- Estacionalidad: existe estacionalidad en la tasa de cancelación a lo largo del año y acompaña el ciclo de demanda, los valores más bajos en enero y noviembre y el máximo en junio.
+
+- Anticipación de la reserva: el lead time está asociado a la cancelación. Las reservas canceladas se realizan con una anticipación mayor, mediana de 113 días contra 45 dias en las que si se concretan.
+
+- Tipo de depósito: es la variable mas relevante, aunque tiene un comportamiento contraintuitivo, ya que un 99,4% de las reservas no reembolsables se cancelan contra un 28,4% de las reservas sin depósito. Este patrón se explica en parte porque las reservas no reembolsables se realizan con mucha mayor anticipación, lo que las hace más propensas a cambios de planes.
+
+- Presencia de menores: no parece ser un factor determinante en la cancelación. Las reservas con menores presentan una tasa levemente inferior a las de solo adultos, por lo que esta variable aporta poca capacidad explicativa por sí sola.
+
+- Variables más relevantes para el modelo: de acuerdo al gráfico de importancia del Random Forest, lead_time y adr son las variables con mayor aporte, seguidas por deposit_type y arrival_date_month, en línea con lo observado en el análisis exploratorio.
+
+En cuanto al desempeño del modelo, con un accuracy de 85,71% y un recall de 73,23% para detectar cancelaciones creemos que los resultados son satisfactorios, especialmente si consideramos que identificar correctamente las reservas que se cancelan es lo más importante.
+
+Como principales limitaciones del trabajo:
+
+- El dataset corresponde a dos hoteles portugueses, por lo que los patrones encontrados podrían no ser generalizables a otros mercados o tipos de hoteles.
+
+- El modelo se ajustó sobre un subconjunto limitado de variables, priorizando aquellas que resultaron más relevantes en el análisis exploratorio, por lo que no se descarta que otras variables del dataset original puedan adicionar más poder predictivo.
+
+Como posibles líneas futuras, podría ser interesante probar otros algoritmos de clasificación y compararlos con el Random Forest. También se podrían incorporar técnicas de balanceo de clases dado el desbalance entre reservas canceladas y no canceladas.
 
 # Recursos y referencias
 
