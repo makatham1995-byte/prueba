@@ -368,11 +368,8 @@ Una vez considerado este criterio, el modelo obtuvo un accuracy de 85,71% lo que
 ```{r}
 fit_rf_booking %>% 
   vip(mapping = aes(fill = Importance)) +
-  scale_fill_viridis_c(option = "inferno", name= "Importancia de\nla Variable") + 
-  # Opciones de colores para: "viridis", "magma", "inferno", "plasma", "cividis"
-  #\n se usa para partir el titulo en dos lineas + 
+  scale_fill_viridis_c(option = "inferno", name= "Importancia de\nla Variable") +
   theme_minimal() 
-
 
 ```
 
@@ -382,13 +379,11 @@ El gráfico de importancia de variables confirma algunos de los patrones y parti
   conf_mat(pred, truth = is_canceled, estimate = .pred_class) %>%
   autoplot(type = "heatmap")
   
-  
-  ## 2470 son las cancelaciones que no se pudieron detectar.
-  
-  ##En términos del negocio: son las habitaciones que el hotel dio por ocupadas y quedaron vacías (el hotel asume que no se cancelan y se terminan cancelando)
 ```
 
-Comentarios matriz de confusion
+La matriz de confusión permite analizar detalladamente los aciertos y errores del modelo. Observamos que predice correctamente las 13.914 reservas que clasifica como no cancelarán y efectivamente son reservas no canceladas y las 6.467 reservas canceladas que clasifica como cancelarán. Por otro lado, hay 2.364 cancelaciones que el modelo no detecta mientras que 1.035 reservas son clasificadas erróneamente como cancelarán cuando son no canceladas, falsos negativos y positivos respectivamente.
+
+Desde la perspectiva de negocio, los falsos negativos representan el error más costoso porque son reservas que el hotel considera confirmadas y se cancelan. Mientras que los falsos positivos predicen una cancelación queno ocurre lo que podría traducirse en una sobreventa.
 
 # Aplicación de Shiny
 
