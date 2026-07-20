@@ -146,23 +146,23 @@ ui <- dashboardPage(
                   status = "primary", 
                   solidHeader = TRUE,
                   
-                  p("Esta plataforma está diseñada para explorar en detalle el comportamiento de las reservas a nivel global, identificar patrones estacionales y evaluar los factores que determinan las cancelaciones."),
+                  p("Este panel explora el comportamiento de las reservas de dos hoteles portugueses (2015-2017) e identifica los factores asociados a la cancelación. A partir del análisis, alrededor del 37% de las reservas se cancelan, y factores como la anticipación con que se reserva y el tipo de depósito resultan clave para anticiparlo."),
                   
-                  tags$hr(), # Línea de separación
+                  tags$hr(),
                   
-                  tags$h4(tags$strong("En este panel encontrarás:")),
+                  tags$h4(tags$strong("Cómo navegar el panel:")),
                   tags$ul(
-                    tags$li(tags$strong("Análisis Temporal:"), " Identificación de los meses preferidos y las tendencias de alta ocupación a lo largo del año."),
-                    tags$li(tags$strong("Popularidad Global:"), " Análisis geográfico de los principales países de origen de los huéspedes, su volumen de reservas y comportamiento de cancelación."),
-                    tags$li(tags$strong("Métricas de Cancelación:"), " Distribución y proporción de la variable ", tags$code("is_canceled"), " para entender el impacto de las reservas perdidas."),
-                    tags$li(tags$strong("Modelo Predictivo:"), " Herramienta para estimar la probabilidad de que una nueva reserva sea cancelada en función de sus características.")
+                    tags$li(tags$strong("Tablas y datos: "), "evolución mensual de la tasa de cancelación y del precio promedio, el patrón estacional del período completo, y una tabla para explorar las reservas filtrando por las variables más relevantes del análisis."),
+                    tags$li(tags$strong("Mapa global: "), "distribución de reservas y tasa de cancelación según el país de origen del huésped, con filtro por mes de llegada."),
+                    tags$li(tags$strong("Modelo predictivo: "), "estimá la probabilidad de que una reserva se cancele con un modelo de aprendizaje automático (Random Forest) entrenado sobre las reservas históricas."),
+                    tags$li(tags$strong("Resultados: "), "síntesis de los principales hallazgos y las variables más determinantes según el modelo.")
                   )
                 )),
               fluidRow(
                 # Recuadros con información (Value Boxes dinámicos)
                 valueBoxOutput("box_total_obs", width = 4),
-                valueBoxOutput("box_fecha_min", width = 4),
-                valueBoxOutput("box_fecha_max", width = 4)
+                valueBoxOutput("box_tasa_cancelacion_inicio", width = 4),
+                valueBoxOutput("box_periodo", width = 4)
               )
       ),
       
@@ -317,22 +317,20 @@ server <- function(input, output) {
     )
   })
   
-  # Rango de Fechas: Fecha Inicio
-  
-  output$box_fecha_min <- renderValueBox({
-    fecha_min <- min(booking$arrival_date_year, na.rm = TRUE)
+  # Tasa de cancelación (indicador de la pantalla de inicio)
+  output$box_tasa_cancelacion_inicio <- renderValueBox({
+    tasa <- mean(booking$is_canceled == 1) * 100
     valueBox(
-      as.character(fecha_min), "Fecha inicial", 
-      icon = icon("calendar-alt"), color = "olive"
+      paste0(round(tasa, 1), "%"), "Reservas canceladas", 
+      icon = icon("ban"), color = "red"
     )
   })
   
-  # Rango de Fechas: Fecha Fin
-  output$box_fecha_max <- renderValueBox({
-    fecha_max <- max(booking$arrival_date_year, na.rm = TRUE)
+  # Período real analizado
+  output$box_periodo <- renderValueBox({
     valueBox(
-      as.character(fecha_max), "Fecha final", 
-      icon = icon("calendar-check"), color = "teal"
+      "Jul 2015 - Ago 2017", "Período analizado", 
+      icon = icon("calendar"), color = "teal"
     )
   })
   
