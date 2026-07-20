@@ -6,16 +6,63 @@ library(rnaturalearth)
 library(rnaturalearthdata)
 library(tidyverse)
 library(plotly)
+library(tidymodels)
+library(ranger)
+library(DT)
+library(vip)
 
 mundo <- ne_countries(scale = "medium", returnclass = "sf")
 na.omit(mundo)
 hotel_bookings <- read_csv("hotel_bookings.csv")
-booking <- hotel_bookings  |> select(
-  is_canceled, hotel, lead_time, arrival_date_month, arrival_date_year, country, adr, total_of_special_requests, 
-  adults, children, babies ,stays_in_week_nights, meal, stays_in_weekend_nights, market_segment, deposit_type, customer_type) 
-#No convierto "is_canceled" a factor, para poder hacer cálculos después 
+
+meses_orden <- c("January", "February", "March", "April", "May", "June",
+                 "July", "August", "September", "October", "November", "December")
+
+meses_es <- c("Enero" = "January", "Febrero" = "February", "Marzo" = "March", 
+              "Abril" = "April", "Mayo" = "May", "Junio" = "June", 
+              "Julio" = "July", "Agosto" = "August", "Septiembre" = "September", 
+              "Octubre" = "October", "Noviembre" = "November", "Diciembre" = "December")
+
+# Mismo subconjunto de variables y mismas transformaciones que en el .qmd (sección "Limpieza base"),
+# para que la app trabaje exactamente sobre las variables consideradas en el análisis
+# (no se agregan variables adicionales, como children/babies por separado).
+booking <- hotel_bookings %>% transmute(
+  is_canceled = is_canceled, hotel = hotel, lead_time = lead_time, adr = adr,
+  arrival_date_month = arrival_date_month, arrival_date_year = arrival_date_year, 
+  country = country, total_of_special_requests = total_of_special_requests, 
+  adults = adults, no_adults = children + babies, stays_in_week_nights = stays_in_week_nights, 
+  meal = meal, stays_in_weekend_nights = stays_in_weekend_nights, market_segment = market_segment, 
+  deposit_type = deposit_type, customer_type = customer_type) %>% 
+  filter(country != "NULL") %>% 
+  mutate(is_canceled = as.factor(is_canceled), 
+         arrival_date_month = factor(arrival_date_month, levels = meses_orden))
 
 booking <- na.omit(booking)
+
+# Cargamos el modelo de Random Forest entrenado en el .qmd (ver sección "Modelo predictivo").
+# El archivo modelo_rf.rds debe estar en la misma carpeta que este app.R.
+modelo_rf <- readRDS("modelo_rf.rds")
+
+# Función auxiliar para calcular la moda de una variable categórica
+moda <- function(x) names(sort(table(x), decreasing = TRUE))[1]
+
+# Países ordenados de más a menos frecuente, para el selectInput del modelo predictivo
+paises_ordenados <- names(sort(table(booking$country), decreasing = TRUE))
+
+# Valores "típicos" (mediana/moda) para las variables que no se exponen como
+# input en el formulario de predicción, calculados sobre el mismo `booking`
+# que se usa en el resto de la app (y que ya está alineado con el .qmd)
+defaults_modelo <- list(
+  arrival_date_year = round(median(booking$arrival_date_year)),
+  total_of_special_requests = round(median(booking$total_of_special_requests)),
+  adults = round(median(booking$adults)),
+  no_adults = round(median(booking$no_adults)),
+  stays_in_week_nights = round(median(booking$stays_in_week_nights)),
+  meal = moda(booking$meal),
+  stays_in_weekend_nights = round(median(booking$stays_in_weekend_nights)),
+  customer_type = moda(booking$customer_type),
+  market_segment = moda(booking$market_segment)
+)
 
 #
 
@@ -52,10 +99,12 @@ ui <- dashboardPage(
     sidebarMenu(
       menuItem("Resumen inicial", tabName = "inicio", icon = icon("home")),
       menuItem("Tablas y datos", tabName = "datos", icon = icon("chart-bar")),
-      menuItem("Mapa Global", tabName = "mapa_tab", icon = icon("map"))
+      menuItem("Mapa Global", tabName = "mapa_tab", icon = icon("map")),
+      menuItem("Modelo predictivo", tabName = "modelo_tab", icon = icon("brain")),
+      menuItem("Resultados", tabName = "resultados_tab", icon = icon("flag-checkered"))
     )
     
-    ),
+  ),
   
   dashboardBody(
     use_theme(formato_dashboard),
@@ -150,21 +199,26 @@ ui <- dashboardPage(
               fluidRow(
                 box(title = "Analisis estacionalidad", width = 12, status = "info",
                     plotlyOutput("grafico_estacionalidad", height = 400))
+              ),
+              
+              fluidRow(
+                box(title = "Explorador de reservas", width = 12, status = "info", solidHeader = TRUE,
+                    p("Tabla con las variables que resultaron más relevantes en el análisis exploratorio (depósito, anticipación, estacionalidad y presencia de menores). Usá los filtros de cada columna para explorar subconjuntos, por ejemplo: solo reservas canceladas con depósito No reembolsable, o reservas con menores en un mes determinado."),
+                    DTOutput("tabla_reservas"))
               )
-              # SEGUIR AGREGANDO PLOTS, TABLAS, ETC
       ),
       
       # PESTAÑA: MAPA GLOBAL 
       tabItem(tabName = "mapa_tab",
-                                          
+              
               fluidRow(
-                                            
+                
                 box(
-                                              
+                  
                   title = "Configuración del Mapa", width = 12, status = "primary", solidHeader = TRUE,
                   column(width = 6,
                          selectInput("metrica", "Selecciona la métrica a visualizar:",
-                                     choices = c("Popularidad" = "Total_Reservas",
+                                     choices = c("País de origen de los huéspedes de las reservas" = "Total_Reservas",
                                                  "Porcentaje de Cancelación (%)" = "Tasa_Cancelacion"))
                   ),
                   column(width = 6,
@@ -179,21 +233,84 @@ ui <- dashboardPage(
                   )
                 )
               ),
-                                          
+              
               fluidRow(
-                                            
+                
                 box(
-                                             
-                   title = "Distribución Geográfica", width = 12, solidHeader = TRUE,
-                                              
-                   leafletOutput("mapamundi", height = 500) # Contenedor del mapa
-                                            )
-                                          )
+                  
+                  title = "Distribución Geográfica", width = 12, solidHeader = TRUE,
+                  
+                  leafletOutput("mapamundi", height = 500) # Contenedor del mapa
+                )
+              )
+      ),
+      
+      # PESTAÑA: MODELO PREDICTIVO
+      tabItem(tabName = "modelo_tab",
+              fluidRow(
+                box(
+                  title = "¿Se cancelará esta reserva?", width = 12, status = "primary", solidHeader = TRUE,
+                  p("Ingresá las características principales de una reserva hipotética y el modelo de Random Forest (entrenado en el análisis) estimará la probabilidad de que se cancele. Las variables elegidas son las de mayor importancia según el modelo (ver gráfico de importancia en el documento del análisis)."),
+                )
+              ),
+              fluidRow(
+                box(
+                  title = "Características de la reserva", width = 6, status = "info", solidHeader = TRUE,
+                  selectInput("modelo_hotel", "Tipo de hotel:", 
+                              choices = c("Resort Hotel", "City Hotel")),
+                  sliderInput("modelo_lead_time", "Anticipación de la reserva (días):",
+                              min = 0, max = 500, value = 60, step = 5),
+                  sliderInput("modelo_adr", "Tarifa diaria promedio (ADR):",
+                              min = 0, max = 400, value = 100, step = 5),
+                  selectInput("modelo_mes", "Mes de llegada:",
+                              choices = meses_es, selected = "July"),
+                  selectInput("modelo_deposito", "Tipo de depósito:",
+                              choices = c("Sin depósito" = "No Deposit", 
+                                          "No reembolsable" = "Non Refund", 
+                                          "Reembolsable" = "Refundable")),
+                  selectInput("modelo_country", "País de origen del huésped:",
+                              choices = paises_ordenados, selected = paises_ordenados[1]),
+                  actionButton("modelo_predecir", "Calcular predicción", 
+                               icon = icon("calculator"), class = "btn-primary")
+                ),
+                box(
+                  title = "Resultado", width = 6, status = "success", solidHeader = TRUE,
+                  uiOutput("resultado_prediccion")
+                )
+              )
+      ),
+      
+      # PESTAÑA: RESULTADOS
+      tabItem(tabName = "resultados_tab",
+              fluidRow(
+                box(
+                  title = "Principales hallazgos", width = 12, status = "primary", solidHeader = TRUE,
+                  tags$ul(
+                    tags$li(tags$strong("Anticipación de la reserva (lead time): "), 
+                            "las reservas canceladas se realizan con mucha mayor anticipación (mediana de 113 días) que las que se concretan (mediana de 45 días)."),
+                    tags$li(tags$strong("Estacionalidad: "), 
+                            "la tasa de cancelación acompaña al ciclo de demanda, con un mínimo cercano al 30% en enero/noviembre y un máximo superior al 40% en junio."),
+                    tags$li(tags$strong("Tipo de depósito: "), 
+                            "es el hallazgo más marcado del análisis. Las reservas No reembolsables cancelan en un 99,4% de los casos, frente a un 28,4% en las reservas sin depósito, un patrón contraintuitivo que se explica en parte porque las reservas No reembolsables se hacen con mucha mayor anticipación."),
+                    tags$li(tags$strong("Presencia de menores: "), 
+                            "ver detalle e interpretación en la sección correspondiente del documento de análisis."),
+                    tags$li(tags$strong("Modelo predictivo: "), 
+                            "un Random Forest permite estimar la probabilidad de cancelación de una reserva a partir de estas variables (ver pestaña anterior); las métricas de desempeño se detallan en el documento del análisis.")
+                  )
+                )
+              ),
+              fluidRow(
+                box(
+                  title = "Importancia de variables en el modelo", width = 12, status = "info", solidHeader = TRUE,
+                  p("Variables que más aportan a la predicción de cancelación, según el modelo de Random Forest entrenado."),
+                  plotOutput("grafico_importancia", height = 400)
+                )
+              )
       )
     )
   )
-  )
-  
+)
+
 
 
 
@@ -253,9 +370,32 @@ server <- function(input, output) {
       icon = icon("check-circle"), color = "green"
     )
   })
-
-  orden_meses <- c("January", "February", "March", "April", "May", "June", 
-                   "July", "August", "September", "October", "November", "December")
+  
+  # Tabla filtrable con las variables clave del análisis exploratorio
+  output$tabla_reservas <- renderDT({
+    
+    booking %>%
+      mutate(
+        `¿Cancelada?` = if_else(is_canceled == "1", "Cancelada", "No cancelada"),
+        `¿Con menores?` = if_else(no_adults > 0, "Con menores", "Sin menores")
+      ) %>%
+      select(
+        Hotel = hotel,
+        `Mes de llegada` = arrival_date_month,
+        `Año` = arrival_date_year,
+        `País` = country,
+        `Anticipación (días)` = lead_time,
+        `Tarifa (ADR)` = adr,
+        `Tipo de depósito` = deposit_type,
+        `¿Con menores?`,
+        `¿Cancelada?`
+      ) %>%
+      datatable(
+        filter = "top",
+        rownames = FALSE,
+        options = list(pageLength = 10, scrollX = TRUE)
+      )
+  })
   
   #agregar un rename para nombre en español
   
@@ -266,14 +406,14 @@ server <- function(input, output) {
       filter(arrival_date_year == as.numeric(input$filtro_anio)) %>%
       group_by(arrival_date_month) %>%
       summarise(
-        val_cancelacion = mean(is_canceled) * 100,
+        val_cancelacion = mean(is_canceled == 1) * 100,
         val_adr = mean(adr, na.rm = TRUE)
       )
     
     #grafico estacionalidad
     # Convertimos a factor para ordenar cronológicamente
     
-    data_temporal$arrival_date_month <- factor(data_temporal$arrival_date_month, levels = orden_meses)
+    data_temporal$arrival_date_month <- factor(data_temporal$arrival_date_month, levels = meses_orden)
     data_temporal <- data_temporal[order(data_temporal$arrival_date_month), ]
     
     # Métricas a graficar
@@ -289,7 +429,7 @@ server <- function(input, output) {
     }
     
     # Gráfico interactivo
-    plot_ly(data_temporal, x = ~arrival_date_month, y = y_val, type = 'scatter', mode = 'lines+markers',
+    plot_ly(data_temporal, x = ~arrival_date_month, y = ~y_val, type = 'scatter', mode = 'lines+markers',
             line = list(color = color_linea, width = 3),
             marker = list(color = color_linea)) %>%
       layout(title = titulo,
@@ -298,33 +438,23 @@ server <- function(input, output) {
   })
   
   
+  #grafico estacionalidad
   output$grafico_estacionalidad <- renderPlotly({
     
     datos_estacionalidad <- booking %>%
       group_by(arrival_date_month) %>%
-      summarise(
-        Tasa_Cancelacion = mean(is_canceled) * 100,
-        reservas = n(),
-        .groups = "drop"
-      )
+      summarise(Tasa_Cancelacion = mean(is_canceled == 1) * 100,
+                reservas= n())
     
-    datos_estacionalidad$arrival_date_month <- factor(datos_estacionalidad$arrival_date_month, levels = orden_meses)
+    datos_estacionalidad$arrival_date_month <- factor(datos_estacionalidad$arrival_date_month, levels = meses_orden)
     datos_estacionalidad <- datos_estacionalidad[order(datos_estacionalidad$arrival_date_month), ]
     
-    plot_ly(
-      data = datos_estacionalidad,
-      x = ~arrival_date_month,
-      y = ~Tasa_Cancelacion,
-      type = "scatter",
-      mode = "lines+markers",
-      line = list(color = "steelblue", width = 3),
-      marker = list(color = "steelblue")
-    ) %>%
-      layout(
-        title = "Tasa de cancelación por mes",
-        xaxis = list(title = "Mes"),
-        yaxis = list(title = "Tasa de cancelación (%)")
-      )
+    plot_ly(datos_estacionalidad, x = ~arrival_date_month, y = ~Tasa_Cancelacion, type = 'scatter', mode = 'lines+markers',
+            line = list(color = "#AA72E6", width = 3),
+            marker = list(color = "#AA72E6")) %>%
+      layout(title = "Tasa de cancelación por mes (todo el período)",
+             xaxis = list(title = "Mes"),
+             yaxis = list(title = "% de cancelación"))
   })
   
   output$mapamundi <- renderLeaflet({
@@ -335,17 +465,17 @@ server <- function(input, output) {
       datos_filtrados <- booking %>% filter(arrival_date_month == input$mes_filtro)
     }
     
-   
+    
     datos_paises <- datos_filtrados %>%  
       group_by(country) |>  
       summarise(
         Total_Reservas = n(), #Popularidad
-        Tasa_Cancelacion = round(mean(is_canceled, na.rm=TRUE) * 100, 2), #% cancelación
+        Tasa_Cancelacion = round(mean(is_canceled == 1, na.rm=TRUE) * 100, 2), #% cancelación
         .groups = "drop"
       )
     
     # Se une las bases de datos_pais con la de mundo para obtener las coordenadas correctas en el mapa
-
+    
     mapa_dinamico <- mundo %>%
       left_join(datos_paises, by = c("iso_a3_eh" = "country"))
     
@@ -361,10 +491,10 @@ server <- function(input, output) {
     
     # Textos interactivos al pasar el mouse:
     labels <- sprintf(
-      "<strong>%s</strong><br/>Total Reservas: %s<br/>Tasa Cancelación: %s%%",
+      "<strong>%s</strong><br/>Total Reservas: %s<br/>Tasa Cancelación: %s",
       mapa_dinamico$name, 
       coalesce(as.character(mapa_dinamico$Total_Reservas), "Sin datos"),
-      coalesce(as.character(mapa_dinamico$Tasa_Cancelacion), "0")
+      coalesce(paste0(as.character(mapa_dinamico$Tasa_Cancelacion), "%"), "Sin datos")
     ) %>% lapply(htmltools::HTML)
     
     # Construcción del mapa interactivo
@@ -397,12 +527,59 @@ server <- function(input, output) {
         values = ~variable_seleccionada, 
         opacity = 0.7, 
         title = ifelse(input$metrica == "Total_Reservas", "N° de Reservas", "% Cancelación"),
-        position = "bottomleft"
+        position = "bottomleft",
+        na.label = "Sin datos"
       )
   })
+  # PREDICCIÓN DEL MODELO
+  
+  prediccion_reserva <- eventReactive(input$modelo_predecir, {
+    
+    nueva_reserva <- tibble(
+      hotel = input$modelo_hotel,
+      lead_time = input$modelo_lead_time,
+      adr = input$modelo_adr,
+      arrival_date_month = factor(input$modelo_mes, levels = meses_orden),
+      arrival_date_year = defaults_modelo$arrival_date_year,
+      country = input$modelo_country,
+      total_of_special_requests = defaults_modelo$total_of_special_requests,
+      adults = defaults_modelo$adults,
+      no_adults = defaults_modelo$no_adults,
+      stays_in_week_nights = defaults_modelo$stays_in_week_nights,
+      meal = defaults_modelo$meal,
+      stays_in_weekend_nights = defaults_modelo$stays_in_weekend_nights,
+      market_segment = defaults_modelo$market_segment,
+      deposit_type = input$modelo_deposito,
+      customer_type = defaults_modelo$customer_type
+    )
+    
+    predict(modelo_rf, nueva_reserva, type = "prob")
+  })
+  
+  output$resultado_prediccion <- renderUI({
+    
+    req(prediccion_reserva())
+    
+    prob_cancela <- prediccion_reserva()$.pred_1 * 100
+    color <- if (prob_cancela >= 60) "#E74C3C" else if (prob_cancela >= 30) "#F0AD4E" else "#2E86AB"
+    
+    tagList(
+      tags$h2(paste0(round(prob_cancela, 1), "%"), style = paste0("color:", color, "; font-weight:bold;")),
+      tags$p("de probabilidad estimada de que esta reserva se cancele."),
+      tags$p(style = "font-size:12px; color:#777;", 
+             "El resto de las variables no incluidas en el formulario se fijaron en su valor típico (mediana o categoría más frecuente) del conjunto de entrenamiento.")
+    )
+  })
+  
+  # PESTAÑA RESULTADOS: importancia de variables extraída directamente del modelo cargado
+  output$grafico_importancia <- renderPlot({
+    modelo_rf %>%
+      vip(mapping = aes(fill = Importance)) +
+      scale_fill_viridis_c(option = "inferno", name = "Importancia de\nla Variable") +
+      theme_minimal()
+  })
+  
 }
 
 shinyApp(ui = ui, server = server)
-
-
 
