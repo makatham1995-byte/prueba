@@ -3,34 +3,57 @@ title: "Demanda y cancelación de reservas de hoteles"
 subtitle: "Trabajo final - CDR"
 author: "Florencia Diverio, Magela Tarela, Natalia Villafan"
 date: today
-format: html
-editor: visual
+
+format:
+  html:
+    theme: flatly
+    css: formato.css
+
+    toc: true
+    toc-title: "Índice"
 ---
 
-# Introducción
+:::: title-container
+<i class="bi bi-house-check-fill" style="font-size: 4rem; color: #F0EAE2;"></i>
 
-En este trabajo utilizamos el dataset Hotel Booking Demand que contiene información de reservas realizadas en dos hoteles portugueses entre 2015 y 2017. El objetivo es:
+::: {}
+# Cancelación de Reservas Hoteleras
+:::
+::::
 
-- Identificar a través del análisis exploratorio qué factores se asocian con la cancelación de una reserva; anticipación, estacionalidad, tipo de depósito, entre otros.
-
-- Ajustar un modelo predictivo que estime la probabilidad de cancelación de una reserva.
-
-- Comunicar los resultados mediante una aplicación Shiny interactiva.
-
-Nos planteamos las siguientes preguntas:
-
-- ¿Existe estacionalidad en la tasa de cancelación a lo largo del año?
-
-- ¿La anticipación con la que se realizan las reservas está asociada a una mayor probabilidad de cancelación?
-
-- ¿El tipo de depósito influye en la decisión de cancelar?
-
-- ¿Que la reserva incluya menores de edad hace que se cancelen más o menos?
-
-- ¿Cuáles son las variables más relevantes a la hora de predecir una cancelación?
+## Resumen
 
 ```{r}
-#| output: FALSE
+#| output: FALSE 
+#| echo: false 
+#| results: asis 
+```
+
+## Introducción
+
+*En este trabajo utilizamos el dataset Hotel Booking Demand que contiene información de reservas realizadas en dos hoteles portugueses entre 2015 y 2017. El objetivo es:*
+
+- *Identificar a través del análisis exploratorio qué factores se asocian con la cancelación de una reserva; anticipación, estacionalidad, tipo de depósito, entre otros.*
+
+- *Ajustar un modelo predictivo que estime la probabilidad de cancelación de una reserva.*
+
+- *Comunicar los resultados mediante una aplicación Shiny interactiva.*
+
+*Nos planteamos las siguientes preguntas:*
+
+- *¿Existe estacionalidad en la tasa de cancelación a lo largo del año?*
+
+- *¿La anticipación con la que se realizan las reservas está asociada a una mayor probabilidad de cancelación?*
+
+- *¿El tipo de depósito influye en la decisión de cancelar?*
+
+- *¿Que la reserva incluya menores de edad hace que se cancelen más o menos?*
+
+- *¿Cuáles son las variables más relevantes a la hora de predecir una cancelación?*
+
+```{r}
+#| output: false
+#| echo: false
 
 library(readr)
 library(tidyverse)
@@ -46,7 +69,7 @@ library(tidymodels)
 library(ranger)
 library(rpart.plot)
 library(vip)
-library(RColorBrewer) # ver si usamos, es para paleta de colores
+library(RColorBrewer)
 ```
 
 # Datos
