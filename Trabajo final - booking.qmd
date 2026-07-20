@@ -117,12 +117,10 @@ booking %>%
 ```
 
 ```{r}
-booking %>% group_by(arrival_date_month) %>% count(sort = TRUE)
-```
-
-```{r}
 country_top5 <- booking %>% count(country) %>% slice_max(n, n=5)
 country_top5 %>% kable()
+
+## Como los hoteles se ubican en Portugal, son los portugueses los que realizan la mayor cantidad de reservas observadas, pudiendo evidenciar un fuerte turismo interno, seguido por un conjunto de paises europeos vecinos. 
 ```
 
 ```{r}
@@ -136,20 +134,8 @@ booking %>% mutate(no_adults =
    mutate(Proporción=paste(round(`1` / (`0` + `1`) * 100, 1), "%")) %>%  
     rename(`No cancelado`= `0`, `Cancelado`= `1` )
 
-##Las reservas que incluyen menores de edad tienden a cancelarse menos que las reservas que no tienen.
-```
+##Las reservas que incluyen menores presentan una tasa de cancelación levemente inferior a las de solo adultos; 35,0 % contra a 37,3 %. Por lo que la presencia de menores no parece ser un factor determinante de la cancelación.
 
-```{r}
-booking %>% mutate(no_adults =
-                     case_when(
-                       no_adults > 0 ~ "con menores",
-                       TRUE ~ "sin menores")
-) summarise(tasa_cancelación = mean(is_canceled == 1) * 100,
-            reservas= n())
-  
-  pivot_wider(names_from = is_canceled, values_from = n) %>%  
-  mutate(Proporción=paste(round(`1` / (`0` + `1`) * 100, 1), "%")) %>%  
-  rename(`No cancelado`= `0`, `Cancelado`= `1` )
 ```
 
 ```{r}
