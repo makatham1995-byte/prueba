@@ -171,17 +171,7 @@ Al observar esta tabla se confirma lo anterior porque vemos que al menos el 50% 
 
 ## Estacionalidad
 
-¿Cómo varía todo en el tiempo? (estacionalidad)
-
-- Tasa de cancelación por mes: Shiny: gráfico de línea temporal, con selector de año (2015/2016/2017).
-
-<!-- -->
-
-- Precio (adr) por mes: los hoteles cobran más en temporada alta?: Shiny: el mismo eje temporal, cambiando la métrica.
-
-<!-- -->
-
-- Volumen de reservas por mes.
+Nos interesa ver cómo varían en el tiempo la tasa de cancelación, la cantidad de reservas y el precio promedio. Se puede ver estas evoluciones de forma interactiva en Shiny, donde se puede seleccionar el año y la métrica a visualizar.
 
 ```{r}
 #GRAFICO DE CANCELACION POR MES Y AÑO
@@ -211,7 +201,6 @@ booking %>%
 ```
 
 ```{r}
-
 #GRAFICO DE CANCELACION PROMEDIO POR MES DE LLEGADA
 booking %>%
   group_by(arrival_date_month) %>%
@@ -223,9 +212,7 @@ booking %>%
   scale_color_viridis_c(option = "inferno") +   geom_line(group = 1, color = "#AA72E6")+
   labs(title = "Tasa de cancelación por mes",
        x = "Mes de llegada", y = "% de cancelación") +
-  theme_minimal() 
-
-
+  theme_minimal()
 ```
 
 ```{r}
@@ -236,15 +223,13 @@ booking %>%
             reservas= n()) |> arrange(desc(tasa_cancelación)) |> kable(digits = 2, col.names = c("Mes de llegada", "%Cancelación", "Reservas"))
 ```
 
-```{r}
+Al analizar la tasa de cancelación se puede visualizar la estacionalidad: en enero y noviembre se registran las tasas de cancelación más bajas, mientras que entre abril y septiembre la tasa se mantiene más o menos en torno al 37% y alcanza el máximo valor en junio (41,49%).
 
-cat("La tasa de cancelación presenta un patrón estacional marcado. Los valores más bajos se registran en los meses de enero y noviembre, en torno al 30%, mientras que entre abril y septiembre la tasa se ubica de forma sostenida por encima del 37%, alcanzando su máximo en junio, superior al 40%. La diferencia entre los meses extremos supera los diez puntos porcentuales. 
-
-La escala de color, que representa el volumen de reservas, muestra que ese patrón acompaña al ciclo de la demanda: los meses con mayor cantidad de reservas son también aquellos en que la tasa de cancelación es más elevada, mientras que los meses de menor demanda presentan las tasas más bajas. Lo que el gráfico indica es que, en temporada alta, cada reserva individual resulta más propensa a cancelarse.")
-
-```
+La cantidad de las reservas, representada por la escala de color, muestra que ese patrón acompaña a la demanda porque los meses con mayor cantidad de reservas coinciden con los que tienen la tasa de cancelación es más alta, y viceversa.
 
 ## Tipo de depósito
+
+Exploramos si el tipo de depósito exigido al momento de la reserva está asociado a la cancelación.
 
 ```{r}
 #sobre el total de reservas
@@ -261,6 +246,8 @@ booking %>%
   ) +
   theme_minimal()
 ```
+
+La mayoría de las reservas se realizan sin depósito previo, y la cantidad de depósitos no reembolsables y reembolsables es muy baja. Para entender mejor la relación con la cancelación, miraramos la proporción dentro de cada tipo de depósito.
 
 ```{r}
 
@@ -279,7 +266,7 @@ booking %>%
   theme_minimal()
 ```
 
-OPCION DEPOSITOS DENTRO DE IS CANCELED:
+En este gráfico encontramos algo que llama mucho la atención: dentro de las reservas no reembolsables, la proporción de cancelación es mucho mayor a la de las demás categorías. Para complementarlo miramos la relación inversa: de las reservas canceladas cuál es la proporción de cada tipo de depósito.
 
 ```{r}
 booking %>% ggplot(aes(x = factor(is_canceled, labels = c("No cancelada", "Cancelada")), fill = deposit_type)) +
@@ -298,14 +285,15 @@ theme_minimal() +
     plot.title = element_text(face = "bold")
   )
 
-# ¿Quiénes son los que menos cancelan? Quienes reservan sin hacer un pago previo son quienes menos cancelan de acuerdo a las observaciones, aunque podría esperarse que quienes reservaron con opción sin devolución sean quienes menos cancelan.
-  ## Del total de quienes cancelan, aunque hay mayor proporsión de reservas sin deposito previo, hay un considerable porcentaje de reservas sin devolución que igual decidieron perder la plata.
-  
-
-
 ```
 
-REVISAR INTERPRETACIÓN DE DEPOSITO VS LEAD TIME
+De acuerdo a las observaciones quienes reservan sin hacer un pago previo son quienes menos cancelan. A priori podría esperarse lo contrario: que quienes reservaron sin devolución fueran los que menos cancelan, porque pierden el dinero pagado.
+
+Del total de reservas canceladas aunque la mayor proporción corresponde a reservas sin depósito previo, nos llama la atención el alto porcentaje de reservas no reembolsables que  se cancelan. Esto nos resulta contraintuitivo pues si el cliente ya pagó y no puede recuperar el dinero, el incentivo sería mantener la reserva.
+
+## Tipo de depósito y anticipación
+
+Para analizar esta contradicción para las reservas canceladas, cruzamos las variables deposit_type y lead_time.
 
 ```{r}
 
@@ -322,28 +310,14 @@ booking %>%
   group_by(deposit_type, is_canceled) %>%
   count() %>%
   pivot_wider(names_from = is_canceled, values_from = n) %>%
-  mutate(`Tasa de Cancelación` = paste(round(`1` / (`0` + `1`) * 100, 1), "%")) |> rename(`No cancelado` = `0`, Cancelado = `1`, `Tipo de depósito`= deposit_type) |> kable()
+  mutate(`Tasa de Cancelación` = paste(round(`1` / (`0` + `1`) * 100, 2), "%")) |> rename(`No cancelado` = `0`, Cancelado = `1`, `Tipo de depósito`= deposit_type) |> kable()
 ```
 
-# Interpretación
+El tipo de depósito parece ser la variable más relevante del análisis exploratorio: mientras las reservas sin depósito previo se cancelan en un 28,45% de los casos, las de modalidad no reembolsable alcanzan un 99,4% de cancelación.
 
-```{r}
+Como este resultado nos resulta contraintuitivo buscamos una explicación en la anticipación, variable previamente asociada a la cancelación.
 
-cat("El tipo de depósito muestra la asociación más marcada de todo el análisis 
-exploratorio. Mientras las reservas Sin depósito previo se 
-cancelan en un 28,4% de los casos, las de modalidad No reembolsable —aquellas en 
-las que el pago ya fue realizado y no admite devolución— alcanzan un 99,4% de 
-cancelación.
-
-El resultado nos resulta contraintuitivo: si el cliente ya pagó y no puede recuperar su dinero, el incentivo económico apuntaría a mantener la reserva. Encontrando este  
-patrón inverso, buscamos una explicación en la anticipación de la reserva, variable que ya habíamos identificado como asociada a la cancelación. 
-
-Efectivamente, entre las reservas canceladas, las No reembolsables se realizan con una anticipación considerablemente mayor: una mediana de 186 días frente a 86 días en las 
-de Sin depósito. Dado que las reservas hechas con mucha anticipación dan más tiempo 
-a que cambien los planes del cliente, este mayor lead time es coherente con el 
-patrón general y contribuye a explicar parte del fenómeno.")
-
-```
+Observamos que entre las reservas canceladas, las no reembolsables se realizan con una anticipación mucho mayor: mediana de 186 días contra 86 días en las reservas sin depósito. Creemos que las reservas hechas con mucha anticipación pueden ser propicias para los cambios de planes, por lo que el mayor lead time sería coherente con el patrón general y podría contribuir a explicar parte del fenómeno.
 
 # Modelo predictivo:
 
