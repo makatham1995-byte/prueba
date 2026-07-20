@@ -1,5 +1,6 @@
 ---
-title: ""
+title: "Demanda y cancelación de reservas de hoteles"
+subtitle: "Trabajo final - CDR"
 author: "Grupo 12"
 date: today
 
