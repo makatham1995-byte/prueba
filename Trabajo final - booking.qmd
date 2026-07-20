@@ -537,9 +537,6 @@ ggplotly(g_vip) |>   layout(
 #| echo: false
 #| results: asis
 
-  conf_mat(pred, truth = is_canceled, estimate = .pred_class) %>%
-  autoplot(type = "heatmap")
-
 conf_mat(pred, truth = is_canceled, estimate = .pred_class) %>%
   autoplot(type = "heatmap") +
   scale_fill_viridis_c(option = "inferno", name = "Frecuencia", alpha = 0.8) +
@@ -586,13 +583,13 @@ conf_mat(pred, truth = is_canceled, estimate = .pred_class) %>%
 
 - *Estacionalidad: existe estacionalidad en la tasa de cancelación a lo largo del año y acompaña el ciclo de demanda, los valores más bajos en enero y noviembre y el máximo en junio.*
 
-- *Anticipación de la reserva: el lead time está asociado a la cancelación. Las reservas canceladas se realizan con una anticipación mayor, mediana de 113 días contra 45 dias en las que si se concretan.*
+- *Anticipación de la reserva: el **lead_time** está asociado a la cancelación. Las reservas canceladas se realizan con una anticipación mayor, mediana de 113 días contra 46 dias en las que si se concretan.*
 
 - *Tipo de depósito: es la variable mas relevante, aunque tiene un comportamiento contraintuitivo, ya que un 99,4% de las reservas no reembolsables se cancelan contra un 28,4% de las reservas sin depósito. Este patrón se explica en parte porque las reservas no reembolsables se realizan con mucha mayor anticipación, lo que las hace más propensas a cambios de planes.*
 
 - *Presencia de menores: no parece ser un factor determinante en la cancelación. Las reservas con menores presentan una tasa levemente inferior a las de solo adultos, por lo que esta variable aporta poca capacidad explicativa por sí sola.*
 
-- *Variables más relevantes para el modelo: de acuerdo al gráfico de importancia del Random Forest, lead_time y adr son las variables con mayor aporte, seguidas por deposit_type y arrival_date_month, en línea con lo observado en el análisis exploratorio.*
+- *Variables más relevantes para el modelo: de acuerdo al gráfico de importancia del Random Forest, **deposit_type** , **country** y **lead_time** son las variables con mayor aporte, en línea con lo observado en el análisis exploratorio.*
 
 *En cuanto al desempeño del modelo, con un accuracy de 85,71% y un recall de 73,23% para detectar cancelaciones creemos que los resultados son satisfactorios, especialmente si consideramos que identificar correctamente las reservas que se cancelan es lo más importante.*
 
@@ -604,7 +601,7 @@ conf_mat(pred, truth = is_canceled, estimate = .pred_class) %>%
 
 *Como posibles líneas futuras, podría ser interesante probar otros algoritmos de clasificación y compararlos con el Random Forest. También se podrían incorporar técnicas de balanceo de clases dado el desbalance entre reservas canceladas y no canceladas.*
 
-# *Recursos y referencias*
+## *Recursos y referencias*
 
 - *Fuente de datos: <https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand>*
 
