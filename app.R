@@ -152,10 +152,10 @@ ui <- dashboardPage(
                   
                   tags$h4(tags$strong("En este panel encontrarás:")),
                   tags$ul(
-                    tags$li(tags$strong("Popularidad Global:"), " Análisis geográfico de los principales países de origen de los huéspedes y su volumen de reservas."),
                     tags$li(tags$strong("Análisis Temporal:"), " Identificación de los meses preferidos y las tendencias de alta ocupación a lo largo del año."),
+                    tags$li(tags$strong("Popularidad Global:"), " Análisis geográfico de los principales países de origen de los huéspedes, su volumen de reservas y comportamiento de cancelación."),
                     tags$li(tags$strong("Métricas de Cancelación:"), " Distribución y proporción de la variable ", tags$code("is_canceled"), " para entender el impacto de las reservas perdidas."),
-                    tags$li(tags$strong("Modelo Predictivo:"), " Herramienta avanzada para estimar la probabilidad de que una nueva reserva sea cancelada en función de sus características.")
+                    tags$li(tags$strong("Modelo Predictivo:"), " Herramienta para estimar la probabilidad de que una nueva reserva sea cancelada en función de sus características.")
                   )
                 )),
               fluidRow(
@@ -166,38 +166,27 @@ ui <- dashboardPage(
               )
       ),
       
-      # PESTAÑA: Tablas y datos
+      # PESTAÑA: TABLAS Y DATOS
       tabItem(tabName = "datos",
+
               fluidRow(
-                # Box de texto corto
-                box(
-                  title = "Análisis de Datos", width = 12, status = "info",
-                  "Visualización de los datos mediante gráficos interactivos y tablas resumidas sobre el comportamiento de los huéspedes y las cancelaciones."
-                )
-              ),
-              fluidRow(
-                
-                valueBoxOutput("box_tasa_global_cancelacion", width = 6),
-                valueBoxOutput("box_total_reservas_ok", width = 6)
-              ),
-              fluidRow(
-                box(title = "Análisis Temporal", width = 12, status = "primary", solidHeader = TRUE,
+                box(title = "Evolución por año", width = 12, status = "primary", solidHeader = TRUE,
+                    p("Seleccioná el año y la métrica para explorar cómo evoluciona mes a mes."),
                     column(width = 6,
-                           selectInput("filtro_anio", "Seleccionar Año:", 
-                                       choices = c( "2015", "2016", "2017"), selected = "2016")),
+                           selectInput("filtro_anio", "Año:",
+                                       choices = c("2015", "2016", "2017"), selected = "2016")),
                     column(width = 6,
-                           selectInput("tipo_metrica", "Métrica a visualizar:", 
-                                       choices = c("Tasa de Cancelación (%)" = "Tasa_Cancelacion", 
-                                                   "Precio Promedio (ADR)" = "adr")))
-                )
-              ),
-              fluidRow(
-                box(title = "Evolución Temporal", width = 12, status = "info",
+                           selectInput("tipo_metrica", "Métrica:",
+                                       choices = c("Tasa de Cancelación (%)" = "Tasa_Cancelacion",
+                                                   "Precio Promedio (ADR)" = "adr"))),
+                    br(), br(), br(), br(), # salto de linea para que no quede superpuesto el filtro con el grafico. 
                     plotlyOutput("grafico_temporal", height = 400))
               ),
               
               fluidRow(
-                box(title = "Analisis estacionalidad", width = 12, status = "info",
+                box(title = "Estacionalidad (todo el período)", width = 12, status = "info", solidHeader = TRUE,
+                    p(tags$em("Este gráfico muestra el promedio de todos los años (2015-2017) para reflejar el patrón estacional general, por lo que no se ve afectado por el filtro de año de arriba.")),
+                    br(),
                     plotlyOutput("grafico_estacionalidad", height = 400))
               ),
               
@@ -422,10 +411,12 @@ server <- function(input, output) {
       y_val <- data_temporal$val_cancelacion
       titulo <- paste("Tasa de Cancelación - Año", input$filtro_anio)
       color_linea <- "#d9534f" 
+      titulo_y <- "Valor (%)"
     } else {
       y_val <- data_temporal$val_adr
       titulo <- paste("Precio Promedio (ADR) - Año", input$filtro_anio)
       color_linea <- "#5bc0de" 
+      titulo_y <- "Valor ($)"  
     }
     
     # Gráfico interactivo
@@ -434,7 +425,7 @@ server <- function(input, output) {
             marker = list(color = color_linea)) %>%
       layout(title = titulo,
              xaxis = list(title = "Mes"),
-             yaxis = list(title = "Valor"))
+             yaxis = list(title = titulo_y))
   })
   
   
