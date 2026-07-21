@@ -244,7 +244,7 @@ ggplotly(grafico_densidad)
 
 *La distribución de los días de anticipación de la reserva muestra una asimetría hacia la derecha en ambos grupos, lo que indicaría que la mayoría de las reservas se hacen con pocos dias de anticipación. Las reservas canceladas muestran una distribución más dispersa hacia valores altos de **lead_time**, mientras que las reservas no canceladas se concentran principalmente en valores bajos. Esta diferencia aporta evidencia visual de la relación entre la anticipación y la cancelación de las reservas: a medida que aumenta el **lead_time** parece incrementarse la probabilidad de cancelación de la reserva. Un posible explicación podría ser que quienes reservan con mucha anticipación tienen más tiempo para cambiar sus planes.*
 
-#### Características 
+#### Características
 
 ```{r}
 #| echo: false
@@ -596,7 +596,7 @@ conf_mat(pred, truth = is_canceled, estimate = .pred_class) %>%
 
 - *Resultados: resume los hallazgos del analisis exploratorio: anticipación, estacionalidad, tipo de depósito y presencia de menores. Se visualiza de forma conjunta los factores que explican mejor la cancelación de una reserva a través del gráfico de importancia de variables del modelo.*
 
-*Link para la visualización:*
+*Link para la visualización:* [Trabajo Final- Grupo 12](https://magela.shinyapps.io/Trabajo-Final---Grupo-12/)
 
 ## Comentarios Finales
 
