@@ -283,13 +283,13 @@ ui <- dashboardPage(
                     tags$li(tags$strong("Anticipación de la reserva: "), 
                             "las reservas canceladas se realizan con mucha mayor anticipación (mediana de 113 días) que las que se concretan (mediana de 46 días)."),
                     tags$li(tags$strong("Estacionalidad: "), 
-                            "existe estacionalidad en la tasa de cancelación y acompaña el ciclo de demanda; los valores más bajos se dan en enero y noviembre y el máximo en junio (41,49%)."),
+                            "existe estacionalidad en la tasa de cancelación y acompaña el ciclo de demanda; los valores más bajos se dan en enero y noviembre y el máximo en junio."),
                     tags$li(tags$strong("Tipo de depósito: "), 
-                            "es la variable más relevante del análisis, con un comportamiento contraintuitivo donde las reservas No reembolsables se cancelan en un 99,4% de los casos frente a un 28,4% de las reservas sin depósito. Este patrón se explica en parte porque las No reembolsables se realizan con mucha mayor anticipación."),
-                    tags$li(tags$strong("Pais de los huéspedes: "), 
+                            "es la variable más relevante del análisis, con un comportamiento contraintuitivo: las reservas No reembolsables se cancelan en un 99,4% de los casos frente a un 28,4% de las reservas sin depósito. Este patrón se explica en parte porque las No reembolsables se realizan con mucha mayor anticipación."),
+                    tags$li(tags$strong("País de los huéspedes: "), 
                             "casi la mitad de las reservas provienen de Portugal, país donde se ubican ambos hoteles, lo que refleja un fuerte peso del turismo interno (ver mapa)."),
                     tags$li(tags$strong("Modelo predictivo: "), 
-                            "un Random Forest estima la probabilidad de cancelación a partir de estas variables, con una exactitud del 85,71% y detectando el 73,23% de las cancelaciones reales.")
+                            "un Random Forest estima la probabilidad de cancelación con una exactitud del 85,71% y detectando el 73,23% de las cancelaciones reales; las variables de mayor aporte son el tipo de depósito, el país de origen y la anticipación.")
                   )
                 )
               ),
@@ -574,9 +574,14 @@ server <- function(input, output) {
   output$grafico_importancia <- renderPlot({
     modelo_rf %>%
       vip(mapping = aes(fill = Importance)) +
-      scale_fill_viridis_c(option = "inferno", name = "Importancia de\nla Variable") +
-      theme_minimal()
-      theme(panel.grid = element_blank(),legend.position = "none") 
+      scale_fill_viridis_c(
+        option = "inferno",
+        name = "Importancia de\nla Variable"
+      ) +
+      theme_minimal() +
+      theme(
+        panel.grid = element_blank(), legend.position = "none" 
+      )
   })
   
 }
