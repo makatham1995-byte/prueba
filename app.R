@@ -132,6 +132,11 @@ ui <- dashboardPage(
         /* Ajuste de tipografía y color de texto para combinar con el CSS */
         body { color: #001F3F; font-family: 'Segoe UI', sans-serif; }
         .sidebar-menu a { font-family: 'Segoe UI', sans-serif; }
+        
+        /* Value boxes: centrar texto y ajustar tamaño */
+        .small-box .inner { text-align: center; }
+        .small-box .inner h3 { font-size: 28px; }
+        .small-box.bg-teal .inner h3 { font-size: 22px; }
       "))
     ),
     
@@ -150,7 +155,7 @@ ui <- dashboardPage(
                   
                   tags$hr(),
                   
-                  tags$h4(tags$strong("Cómo navegar el panel:")),
+                  tags$h4(tags$strong("¿Cómo navegar el panel?")),
                   tags$ul(
                     tags$li(tags$strong("Tablas y datos: "), "evolución mensual de la tasa de cancelación y del precio promedio, el patrón estacional del período completo, y una tabla para explorar las reservas filtrando por las variables más relevantes del análisis."),
                     tags$li(tags$strong("Mapa global: "), "distribución de reservas y tasa de cancelación según el país de origen del huésped, con filtro por mes de llegada."),
@@ -239,7 +244,7 @@ ui <- dashboardPage(
               fluidRow(
                 box(
                   title = "¿Se cancelará esta reserva?", width = 12, status = "primary", solidHeader = TRUE,
-                  p("Ingresá las características principales de una reserva hipotética y el modelo de Random Forest (entrenado en el análisis) estimará la probabilidad de que se cancele. Las variables elegidas son las de mayor importancia según el modelo (ver gráfico de importancia en el documento del análisis)."),
+                  p("Ingresá las características principales de una reserva hipotética y el modelo de Random Forest (entrenado en el análisis) estimará la probabilidad de que se cancele."),
                 )
               ),
               fluidRow(
@@ -275,16 +280,16 @@ ui <- dashboardPage(
                 box(
                   title = "Principales hallazgos", width = 12, status = "primary", solidHeader = TRUE,
                   tags$ul(
-                    tags$li(tags$strong("Anticipación de la reserva (lead time): "), 
-                            "las reservas canceladas se realizan con mucha mayor anticipación (mediana de 113 días) que las que se concretan (mediana de 45 días)."),
+                    tags$li(tags$strong("Anticipación de la reserva: "), 
+                            "las reservas canceladas se realizan con mucha mayor anticipación (mediana de 113 días) que las que se concretan (mediana de 46 días)."),
                     tags$li(tags$strong("Estacionalidad: "), 
-                            "la tasa de cancelación acompaña al ciclo de demanda, con un mínimo cercano al 30% en enero/noviembre y un máximo superior al 40% en junio."),
+                            "existe estacionalidad en la tasa de cancelación y acompaña el ciclo de demanda; los valores más bajos se dan en enero y noviembre y el máximo en junio (41,49%)."),
                     tags$li(tags$strong("Tipo de depósito: "), 
-                            "es el hallazgo más marcado del análisis. Las reservas No reembolsables cancelan en un 99,4% de los casos, frente a un 28,4% en las reservas sin depósito, un patrón contraintuitivo que se explica en parte porque las reservas No reembolsables se hacen con mucha mayor anticipación."),
-                    tags$li(tags$strong("Presencia de menores: "), 
-                            "ver detalle e interpretación en la sección correspondiente del documento de análisis."),
+                            "es la variable más relevante del análisis, con un comportamiento contraintuitivo donde las reservas No reembolsables se cancelan en un 99,4% de los casos frente a un 28,4% de las reservas sin depósito. Este patrón se explica en parte porque las No reembolsables se realizan con mucha mayor anticipación."),
+                    tags$li(tags$strong("Pais de los huéspedes: "), 
+                            "casi la mitad de las reservas provienen de Portugal, país donde se ubican ambos hoteles, lo que refleja un fuerte peso del turismo interno (ver mapa)."),
                     tags$li(tags$strong("Modelo predictivo: "), 
-                            "un Random Forest permite estimar la probabilidad de cancelación de una reserva a partir de estas variables (ver pestaña anterior); las métricas de desempeño se detallan en el documento del análisis.")
+                            "un Random Forest estima la probabilidad de cancelación a partir de estas variables, con una exactitud del 85,71% y detectando el 73,23% de las cancelaciones reales.")
                   )
                 )
               ),
@@ -571,6 +576,7 @@ server <- function(input, output) {
       vip(mapping = aes(fill = Importance)) +
       scale_fill_viridis_c(option = "inferno", name = "Importancia de\nla Variable") +
       theme_minimal()
+      theme(panel.grid = element_blank(),legend.position = "none") 
   })
   
 }
