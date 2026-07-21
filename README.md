@@ -1,7 +1,5 @@
 # Demanda y cancelación de reservas de hoteles
 
-Trabajo final - CDR
-
 **Autoras:** Florencia Diverio, Magela Tarela, Natalia Villafan
 
 ## Descripción
@@ -18,14 +16,14 @@ Los resultados se comunican mediante:
 ```
 ├── Trabajo_final_-_booking.qmd   # Documento de análisis (Quarto)
 ├── app.R                          # Aplicación Shiny
-├── hotel_bookings.csv             # Dataset (no incluido, ver sección Datos)
+├── hotel_bookings.csv             # Dataset
 ├── modelo_rf.rds                  # Modelo Random Forest entrenado (se genera al renderizar el .qmd)
 └── README.md
 ```
 
 ## Datos
 
-El archivo `hotel_bookings.csv` no se incluye en el repositorio por su tamaño. Debe descargarse desde Kaggle ([Hotel Booking Demand](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand)) y ubicarse en la raíz del proyecto, junto al `.qmd` y al `app.R`.
+El archivo `hotel_bookings.csv` incluído en el repositorio. O puede descargarse desde Kaggle ([Hotel Booking Demand](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand))
 
 ## Requisitos
 
