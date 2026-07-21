@@ -11,7 +11,7 @@ library(ranger)
 library(DT)
 library(vip)
 
-mundo <- ne_countries(scale = "medium", returnclass = "sf")
+mundo <- ne_countries(scale = "small", returnclass = "sf")
 na.omit(mundo)
 hotel_bookings <- read_csv("hotel_bookings.csv")
 
