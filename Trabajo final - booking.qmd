@@ -146,7 +146,7 @@ diccionario_variables |> kable()
 
 ```
 
-## **Análisis exploratorio**
+## Análisis exploratorio
 
 *Comenzamos realizando una exploración general de los datos con el objetivo de comprender mejos sus características.*
 
@@ -189,6 +189,8 @@ booking %>%
 *El City Hotel concentra una mayor cantidad de reservas y tiene una mayor proporción de cancelación en comparación con el Resort Hotel, 41,71% contra 27,98% respectivamente.*
 
 *Seguimos con la exploración de la procedencia de los húespedes, utilizando la variable **country**.*
+
+Visualizamos el top 5:
 
 ```{r}
 #| echo: false
@@ -346,7 +348,7 @@ g_deposit_vs_reservas <-  booking %>%
   labs(
     x = NULL,
     y = "Número de reservas",
-    fill = "Estado"
+    fill = NULL
   ) +
   scale_x_discrete(
     labels = c(
@@ -367,16 +369,27 @@ ggplotly(g_deposit_vs_reservas)
 #| echo: false
 #| results: asis
 
-g_deposit <- booking %>%
+g_deposit <- booking %>%   mutate(
+  is_canceled = factor(
+    is_canceled,
+    levels = c(0, 1),
+    labels = c("No cancelada", "Cancelada")
+  ),
+  deposit_type = factor(
+    deposit_type,
+    levels = c("No Deposit", "Refundable", "Non Refund"),
+    labels = c("Sin depósito", "Reembolsable", "No reembolsable")
+  )
+) |> 
   ggplot(aes(x = deposit_type, fill = is_canceled)) +
   geom_bar(position = "fill" )+
-  scale_fill_brewer(palette = "Pastel1", labels = c("No cancelada", "Cancelada")) +
+  scale_fill_brewer(palette = "Pastel1") +
   scale_y_continuous(labels = scales::percent) +
   labs(
     title = "Proporción de cancelaciones según tipo de depósito",
     x = NULL,
     y = "Porcentaje de reservas",
-    fill = "Estado"
+    fill = NULL
   ) +
   scale_x_discrete(
     labels = c(
@@ -397,19 +410,26 @@ ggplotly(g_deposit)
 #| echo: false
 #| results: asis
 
-g_deposit_vs_canc <- booking %>% ggplot(aes(x = factor(is_canceled, labels = c("No cancelada", "Cancelada")), fill = deposit_type)) +
+g_deposit_vs_canc <- booking %>% mutate(
+  deposit_type = factor(
+    deposit_type,
+    levels = c("No Deposit", "Non Refund", "Refundable"),
+    labels = c("Sin depósito", "No reembolsable", "Reembolsable")
+  )
+) |> ggplot(aes(x = factor(is_canceled, labels = c("No cancelada", "Cancelada")), fill = deposit_type)) +
   geom_bar(position = "fill") +
-  scale_fill_brewer(palette = "Pastel1", labels = c("Sin depósito", "No reembolsable", "Reembolsable"))+ 
+  scale_fill_brewer(palette = "Pastel1")+ 
   scale_y_continuous(labels = scales::percent) +
   
   labs(
     title = "Proporción de depósitos según tipo de cancelación",
     x = NULL,
     y = NULL,
-    fill = NULL
+    fill= NULL
   ) +
 theme_minimal() +
-  theme( plot.title = element_text(hjust = 0.5, size = 14, face = "bold"),                       panel.grid = element_blank())
+  theme( plot.title = element_text(hjust = 0.5, size = 12, face = "bold"),                       panel.grid = element_blank())
+
 
 ggplotly(g_deposit_vs_canc)
 
@@ -535,6 +555,7 @@ ggplotly(g_vip) |>   layout(
 
 ```{r}
 #| echo: false
+#| warning: false
 #| results: asis
 
 conf_mat(pred, truth = is_canceled, estimate = .pred_class) %>%
@@ -601,7 +622,7 @@ conf_mat(pred, truth = is_canceled, estimate = .pred_class) %>%
 
 *Como posibles líneas futuras, podría ser interesante probar otros algoritmos de clasificación y compararlos con el Random Forest. También se podrían incorporar técnicas de balanceo de clases dado el desbalance entre reservas canceladas y no canceladas.*
 
-## *Recursos y referencias*
+## Recursos y referencias
 
 - *Fuente de datos: <https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand>*
 
