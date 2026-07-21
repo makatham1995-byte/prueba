@@ -1,9 +1,6 @@
 library(shiny)
 library(shinydashboard)
 library(fresh)
-library(leaflet)
-library(rnaturalearth)
-library(rnaturalearthdata)
 library(tidyverse)
 library(plotly)
 library(tidymodels)
@@ -11,8 +8,7 @@ library(ranger)
 library(DT)
 library(vip)
 
-mundo <- ne_countries(scale = "small", returnclass = "sf")
-na.omit(mundo)
+
 hotel_bookings <- read_csv("hotel_bookings.csv")
 
 meses_orden <- c("January", "February", "March", "April", "May", "June",
@@ -234,7 +230,7 @@ ui <- dashboardPage(
                   
                   title = "Distribución Geográfica", width = 12, solidHeader = TRUE,
                   
-                  leafletOutput("mapamundi", height = 500) # Contenedor del mapa
+                  plotlyOutput("mapamundi", height = 500) # Contenedor del mapa cambio ultimo momento porque no crea Link.
                 )
               )
       ),
@@ -451,85 +447,56 @@ server <- function(input, output) {
              yaxis = list(title = "% de cancelación"))
   })
   
-  output$mapamundi <- renderLeaflet({
+  output$mapamundi <- renderPlotly({  #Nuevo mundo prueba por falla link.
     
-    # Filtro por mes
     datos_filtrados <- booking
     if (input$mes_filtro != "Todos") {
       datos_filtrados <- booking %>% filter(arrival_date_month == input$mes_filtro)
     }
     
-    
-    datos_paises <- datos_filtrados %>%  
-      group_by(country) |>  
+    datos_paises <- datos_filtrados %>%
+      filter(country != "NULL") %>%
+      group_by(country) %>%
       summarise(
-        Total_Reservas = n(), #Popularidad
-        Tasa_Cancelacion = round(mean(is_canceled == 1, na.rm=TRUE) * 100, 2), #% cancelación
+        Total_Reservas = n(),
+        Tasa_Cancelacion = round(mean(is_canceled == 1) * 100, 2),
         .groups = "drop"
       )
     
-    # Se une las bases de datos_pais con la de mundo para obtener las coordenadas correctas en el mapa
+    # Métrica seleccionada
+    if (input$metrica == "Total_Reservas") {
+      z_val <- datos_paises$Total_Reservas
+      barra_titulo <- "N° de Reservas"
+      escala <- "Blues"
+    } else {
+      z_val <- datos_paises$Tasa_Cancelacion
+      barra_titulo <- "% Cancelación"
+      escala <- "Reds"
+    }
     
-    mapa_dinamico <- mundo %>%
-      left_join(datos_paises, by = c("iso_a3_eh" = "country"))
-    
-    # Métrica seleccionada para visualización
-    variable_seleccionada <- mapa_dinamico[[input$metrica]]
-    
-    # Paleta para el mapa
-    paleta <- colorNumeric(
-      palette = c("#F4EFF2", "#65AD98", "#04443E"), 
-      domain = variable_seleccionada, 
-      na.color = "#E0E0E0" # Gris para países sin datos
-    )
-    
-    # Textos interactivos al pasar el mouse:
-    metrica_activa <- input$metrica
-    labels <- sprintf(
-      "<strong>%s</strong><br/>%sReservas: %s%s<br/>%sCancelación: %s%s",
-      mapa_dinamico$name,
-      ifelse(metrica_activa == "Total_Reservas", "<strong>", ""),
-      coalesce(as.character(mapa_dinamico$Total_Reservas), "Sin datos"),
-      ifelse(metrica_activa == "Total_Reservas", "</strong>", ""),
-      ifelse(metrica_activa == "Tasa_Cancelacion", "<strong>", ""),
-      coalesce(paste0(as.character(mapa_dinamico$Tasa_Cancelacion), "%"), "Sin datos"),
-      ifelse(metrica_activa == "Tasa_Cancelacion", "</strong>", "")
-    ) %>% lapply(htmltools::HTML)
-    
-    # Construcción del mapa interactivo
-    leaflet(mapa_dinamico) %>%
-      addTiles() %>% 
-      setView(lng = 0, lat = 20, zoom = 2) %>% 
-      addPolygons(
-        fillColor = ~paleta(variable_seleccionada),
-        weight = 1,
-        opacity = 1,
-        color = "white", 
-        dashArray = "3",
-        fillOpacity = 0.8,
-        highlightOptions = highlightOptions( 
-          weight = 3,
-          color = "#ffffff",
-          dashArray = "",
-          fillOpacity = 1,
-          bringToFront = TRUE
-        ),
-        label = labels,
-        labelOptions = labelOptions(
-          style = list("font-weight" = "normal", padding = "3px 8px"),
-          textsize = "13px",
-          direction = "auto"
+    plot_ly(
+      datos_paises,
+      type = "choropleth",
+      locations = ~country,
+      locationmode = "ISO-3",
+      z = z_val,
+      colorscale = escala,
+      reversescale = FALSE, 
+      text = ~paste0(country,
+                     "<br>Reservas: ", Total_Reservas,
+                     "<br>Cancelación: ", Tasa_Cancelacion, "%"),
+      hoverinfo = "text",
+      colorbar = list(title = barra_titulo)
+    ) %>%
+      layout(
+        geo = list(
+          showframe = FALSE,
+          showcoastlines = TRUE,
+          projection = list(type = "natural earth")
         )
-      ) %>%
-      addLegend(
-        pal = paleta, 
-        values = ~variable_seleccionada, 
-        opacity = 0.7, 
-        title = ifelse(input$metrica == "Total_Reservas", "N° de Reservas", "% Cancelación"),
-        position = "bottomleft",
-        na.label = "Sin datos"
       )
   })
+  
   # PREDICCIÓN DEL MODELO
   
   prediccion_reserva <- eventReactive(input$modelo_predecir, {
