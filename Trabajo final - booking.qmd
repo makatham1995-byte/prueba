@@ -1,12 +1,11 @@
 ---
 author: "Florencia Diverio, Magela Tarela, Natalia Villafan"
 date: today
-
 format:
   html:
+    embed-resources: true
     theme: flatly
     css: formato.css
-
     toc: true
     toc-title: "Índice"
 ---
